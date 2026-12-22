@@ -1428,6 +1428,28 @@ html.rm *, html.rm *::before, html.rm *::after{ animation-duration:.001ms !impor
 .inststeps li::before{ content:counter(st); flex:none; width:22px; height:22px; border-radius:50%; background:#B79CE8; color:#fff; font-weight:700; font-size:13px; display:grid; place-items:center; }
 .instic{ flex:none; width:30px; height:30px; display:grid; place-items:center; background:#F4F0FB; border-radius:9px; }
 .instwarn{ margin-top:var(--s2); padding:8px 10px; border-radius:12px; background:#FFF4F7; }
+
+/* Repaso fino: alineaciones y nombres largos */
+small.hint, span.hint{ margin:0; }
+.hint > .icn, .hint > img.pxi, .hint > svg, p > .icn, p > img.pxi{ display:inline-block; vertical-align:-3px; margin-right:4px; }
+.grid3 > .tile .nm, .grid2 > .tile .nm{ white-space:normal; overflow-wrap:anywhere; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+.frrow b{ white-space:normal; overflow-wrap:anywhere; line-height:1.2; }
+.frrow .row{ flex-wrap:nowrap; }
+.navcal{ grid-template-columns:repeat(6, minmax(0, 1fr)); }
+.sptable .atile .nm{ font-size:10px; }
+.namefield::placeholder{ font-size:14px; }
+@media (max-width:360px){ .navcal{ gap:4px; } .navday small{ font-size:10px; letter-spacing:-.5px; } .namefield{ padding-left:12px; padding-right:8px; } .cta.block{ padding-left:12px; padding-right:12px; } #sheetTitle.long{ font-size:17px; } .chip{ height:auto; min-height:22px; } }
+.card, .tile, .gcard, .gtile, .acard{ overflow-wrap:anywhere; }
+.card *:not(.cta), .gcard *, .gtile *{ min-width:0; }
+.cta{ overflow-wrap:normal; }
+.card .row .cta, .frrow .cta{ flex-shrink:0; white-space:nowrap; }
+.cta .en{ display:inline-flex; align-items:center; gap:1px; margin-left:4px; }
+.gnote{ white-space:normal; overflow-wrap:anywhere; }
+.card > .cta.sm.ghost, .cta.block{ max-width:100%; height:auto; min-height:42px; white-space:normal; line-height:1.15; padding-top:8px; padding-bottom:8px; overflow-wrap:break-word; }
+.cta.block{ min-height:52px; }
+.cta.sm.block{ min-height:42px; }
+.sptable :is(small, b, span){ font-size:10px; letter-spacing:-.3px; }
+@media (max-width:360px){ #hctx.four{ gap:3px; padding:0 2px; } #hctx.four .hp{ padding:0 5px; gap:2px; font-size:12px; letter-spacing:-.2px; } #sheetTitle.long{ font-size:16px; } }
 </style>
 </head>
 <body>
@@ -2853,7 +2875,7 @@ function repairState(s){
   const LAZY = { album:'object', bests:'object', navSeen:'object', bichos:'object', arcadePaid:'object', reto:'object', huerto:'object', mesa:'object', tipsSeen:'object',
     gardenJoyAt:'object', postalPay:'object', stageCelebs:'array', outfitsWorn:'array', greetHist:'array', giftCodes:'array', canciones:'array',
     tut:'number', guia:'number', firstSeenAt:'number', lastExportAt:'number',
-    visita:'object?', visitPostal:'object?', goldCeleb:'object?', wxCache:'object?', trader:'object?', offer:'object?', snowman:'object?', pendingLink:'object?', friends:'array', inbox:'array', navidad:'object' };
+    visita:'object?', visitPostal:'object?', goldCeleb:'object?', wxCache:'object?', trader:'object?', offer:'object?', snowman:'object?', pendingLink:'object?', friends:'array', inbox:'array', inboxSeen:'array', frOut:'array', navidad:'object' };
   for (const [k, want] of Object.entries(LAZY)){ if (!(k in s)) continue; const v = s[k], b = v === null ? 'null' : Array.isArray(v) ? 'array' : typeof v;
     if (want === 'number' ? !(b === 'number' && isFinite(v)) : want === 'object?' ? !(b === 'object' || b === 'null') : b !== want) delete s[k]; }
   for (const k of ['firstDay', 'expOpenDay', 'dailyEggDay', 'zumoDay', 'wxToldDay', 'walkEggDay', 'visitPostalDay', 'visitGiftDay', 'musicDay', 'giftDay', 'friendBreedDay'])
@@ -5222,7 +5244,7 @@ const COSMETIC_ART = {
               cols:{ o:'#3F8FB8', b:'#79C8EC', w:'#FFFFFF', h:'#8E86A8' }, back:'umbrella' },
   earmuff:  { rows:['....ooooooooo....', '..oo.........oo..', '.o.............o.', 'oPPo.........oPPo', 'PwPP.........PwPP', 'PPPP.........PPPP', '.PP...........PP.'], cols:{ o:'#8263D1', P:'#FFB3C6', w:'#FFFFFF' }, center:true },
   flakes:   { rows:['ooooooooooo', 'oawaawaawao', 'ooooooawooo', '......oao..', '......ooo..'], cols:{ o:'#5A7FC9', a:'#9FC2F0', w:'#FFFFFF' } },
-  xmashat:    { rows:['.......wW', '......rrw', '.....rRr.', '....rrRr.', '...rrRrr.', '..rrRrrrr', 'wwwwwwwww', 'WwWwWwWwW'], cols:{ r:'#E8435F', R:'#FF7A90', w:'#FFFFFF', W:'#E4DDF2' } },
+  xmashat:    { rows:['.......ooo.', '.....ooowwo', '....orrowWo', '...orRrrooo', '..orRrrrro.', '..orRrrrro.', '.orRrrrrrro', 'ooooooooooo', 'owwWwwWwwWo', 'ooooooooooo'], cols:{ o:'#9C3350', r:'#E8435F', R:'#FF8FA6', w:'#FFFFFF', W:'#DDD3EE' } },
   xmasscarf:  { rows:['ooooooooooo', 'orgrgrgrgro', 'ooooooggooo', '......oro..', '......ogo..', '......ooo..'], cols:{ o:'#B23A4E', r:'#FF5C7A', g:'#5FBF77' } },
   reyescrown: { rows:['r....b....r', 'y...yyy...y', 'yy.yyyyy.yy', 'yyyyyyyyyyy', 'yGyRyByRyGy', 'ooooooooooo'], cols:{ y:'#FFD84D', o:'#D99A1C', r:'#FF5C8A', R:'#FF5C7A', G:'#7FD08A', B:'#79C8EC', b:'#79C8EC' } },
   rbclip:   { rows:['..rrrrr..', '.ryyyyyr.', 'rygggggyr', 'ryg...gyr', 'wwb...bww'], cols:{ r:'#FF7A98', y:'#FFE680', g:'#7FD08A', b:'#79C8EC', w:'#FFFFFF' } },
@@ -5932,7 +5954,7 @@ const GiftEnvelope = {
       const ok = el('button', 'cta gold', 'Listo'); ok.id = 'giftOk';
       ok.onclick = e => { e.stopPropagation(); SFX.tap(); this.hide(); };
       row.appendChild(ok); info.appendChild(row);
-      { const fc = friendChipsEl('regalo', isEgg ? pet.text : giftText(pet)); if (fc) info.appendChild(fc); }
+      { const fc = friendChipsEl('regalo', isEgg ? pet.text : giftText(pet), isEgg); if (fc) info.appendChild(fc); }
       info.classList.add('on');
       if (!isEgg) addMemory(pet, 'regale', 'Me regalaste a un amigo (y me quedé contigo)');
     }, 3700);
@@ -6787,7 +6809,7 @@ function thumbEl(pet, xl){
   return w;
 }
 
-function renderWallet(){ const w = $('wallet'); if (w){ w.innerHTML = icon('coin') + state.coins; if (w.classList) w.classList.toggle('big', String(state.coins).length >= 5); } refreshBuyButtons(); }
+function renderWallet(){ const w = $('wallet'); if (w){ w.innerHTML = icon('coin') + (state.coins < 100000 ? state.coins : state.coins < 1e6 ? Math.floor(state.coins / 1000) + ' k' : (Math.floor(state.coins / 1e5) / 10).toLocaleString('es-ES') + ' M'); w.setAttribute('aria-label', state.coins + ' monedas'); if (w.classList) w.classList.toggle('big', String(state.coins).length >= 5); } refreshBuyButtons(); }
 
 function renderAll(){
   const pet = activePet(), root = document.documentElement.style;
@@ -8996,9 +9018,12 @@ const PUSH_URL = 'https://petmi-avisos.svw5gr7v4t.workers.dev';   // servidor de
 const VAPID_PUBLIC = 'BN3PSY-bBx8EB1_Uf4miAJUaHH3k8F59_siwO7NvkJiRxz64MytAlh3hehplAtQ16kN5C9ehcq_7EsWMQhcUnZ4';
 const pushReady = () => { try { return !!PUSH_URL && 'PushManager' in window && 'serviceWorker' in navigator; } catch(e){ return false; } };
 const pushOn = () => !!(pushReady() && state.settings.pushOn);
+/* El número secreto va también dentro de la partida: al recuperar una copia en otro móvil, el buzón y los amigos siguen siendo los tuyos. */
 function devId(){ let id = null; try { id = localStorage.getItem('petmi.dev'); } catch(e){}
+  const own = state && state.dev; if (typeof own === 'string' && /^[A-Za-z0-9_-]{16,40}$/.test(own) && own !== id){ id = own; try { localStorage.setItem('petmi.dev', id); } catch(e){} }
   if (!id || !/^[A-Za-z0-9_-]{16,40}$/.test(id)){ const a = new Uint8Array(16); (crypto.getRandomValues ? crypto.getRandomValues(a) : a.forEach((_, i) => a[i] = Math.random() * 256 | 0));
     id = btoa(String.fromCharCode(...a)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); try { localStorage.setItem('petmi.dev', id); } catch(e){} }
+  if (state && state.dev !== id){ state.dev = id; save(); }
   return id; }
 const b64uBytes = s => { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; const b = atob(s), o = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) o[i] = b.charCodeAt(i); return o; };
 async function pushSubscribe(){
@@ -9058,11 +9083,13 @@ function addFriend(bz, n){
 }
 async function friendSend(f, k, v){
   if (!friendsReady()) return { err:'Para mandar cosas a tus amigos hace falta abrir PETMI desde su página web.' };
+  v = String(v || '').slice(0, 600);
+  const pend = f.pend && f.pend.k === k && f.pend.v === v && Date.now() - f.pend.at < 600000 ? f.pend : (f.pend = { k, v, at: Date.now(), mid: uuid() + uuid() });   // si se cortó la red, reintentar no lo manda dos veces
   try { const r = await fetch(BZ_URL() + '/buzon/send', { method:'POST', headers:{ 'Content-Type':'application/json' },
-      body: JSON.stringify({ to: f.bz, from: await myBz(), n: playerName() || 'Tu amigo', k, v: String(v || '').slice(0, 600) }) });
+      body: JSON.stringify({ to: f.bz, from: await myBz(), n: playerName() || 'Tu amigo', k, v, mid: pend.mid }) });
     if (r.status === 429) return { err:`El buzón de ${f.n} está lleno. Cuando entre en PETMI se vaciará.` };
     if (!r.ok) return { err:'No se ha podido mandar. Prueba otra vez en un rato.' };
-    f.sent = Date.now(); state.tally.mandados = (state.tally.mandados || 0) + 1; save(); return { ok:true };
+    delete f.pend; f.sent = Date.now(); state.tally.mandados = (state.tally.mandados || 0) + 1; save(); return { ok:true };
   } catch(e){ return { err:'Sin conexión: no se ha podido mandar.' }; }
 }
 const BZ_LABEL = { regalo:'te ha mandado un regalo', visita:'quiere venir de visita', musica:'te ha mandado una canción', cria:'quiere criar contigo',
@@ -9071,22 +9098,27 @@ const BZ_BTN = { regalo:'Abrir', visita:'Abrirle', musica:'Oírla', cria:'Criar'
 const BZ_IC = { regalo:'gift', visita:'hood', musica:'musica', cria:'egg', reto:'trophy', amigo:'bond', hola:'hand' };
 let inboxAt = 0, inboxBusy = false;
 async function inboxFetch(force){
-  if (!friendsReady() || inboxBusy) return 0;
+  if (!friendsReady() || inboxBusy || saveLocked) return 0;                 // una ventana que ya no guarda no recoge nada
   if (!force && Date.now() - inboxAt < 45000) return 0;
   inboxAt = Date.now(); inboxBusy = true;
   try { await myBz();
-    const r = await fetch(BZ_URL() + '/buzon/take', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ id: devId() }) });
+    const r = await fetch(BZ_URL() + '/buzon/take', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ id: devId(), v: 2 }) });
     if (!r.ok) return 0;
-    const j = await r.json(), items = Array.isArray(j.items) ? j.items : []; let first = null;
+    const j = await r.json(), items = Array.isArray(j.items) ? j.items : []; let first = null; const ack = [];
+    if (!Array.isArray(state.inboxSeen)) state.inboxSeen = [];
     for (const m of items){
+      if (m && typeof m.id === 'string'){ ack.push(m.id); if (state.inboxSeen.includes(m.id)) continue; state.inboxSeen.push(m.id); if (state.inboxSeen.length > 200) state.inboxSeen.shift(); }
       if (!m || typeof m.k !== 'string' || !BZ_LABEL[m.k] || typeof m.v !== 'string' || !okBzId(m.from)) continue;
+      if (Array.isArray(state.frOut) && state.frOut.includes(m.from)) continue;      // lo quitaste de tus amigos: no vuelve solo
       const nm = cleanName(m.n) || 'Tu amigo', had = friendsList().some(f => f.bz === m.from);
       addFriend(m.from, nm);                                         // quien te escribe ya te tenía: queda en tus amigos
       if (m.k === 'amigo' && had) continue;
       const it = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), at: +m.at || Date.now(), k: m.k, v: m.v.slice(0, 600), from: m.from, n: nm };
       inboxList().push(it); first = first || it;
     }
-    if (inboxList().length > 40) state.inbox = state.inbox.slice(-40);
+    if (inboxList().length > 60) state.inbox = state.inbox.slice(-60);
+    if (ack.length){ save(); flushSave(); let safe = false; try { const raw = localStorage.getItem(SAVE_KEY) || ''; safe = ack.every(x => raw.includes(x)); } catch(e){}
+      if (safe) fetch(BZ_URL() + '/buzon/ack', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ id: devId(), ids: ack }) }).catch(() => {}); }   // solo se borra del servidor cuando ya está guardado aquí
     if (first){ save(); try { SFX.happy(); } catch(e){}
       if (typeof sheetIsOpen === 'function' && !sheetIsOpen() && !document.hidden) whenCalm(() => { if (!sheetIsOpen()) screenFriends(); });
       else toast(`${first.n} ${BZ_LABEL[first.k]}. Está en Más › Amigos.`); }
@@ -9100,9 +9132,13 @@ function inboxOpen(m){
   if (m.k === 'regalo'){ const r = importGiftCode(m.v);
     if (r.err){ toast(r.err); if (!/Hoy ya|lleno/.test(r.err)){ inboxDrop(m); sheetRefresh && sheetRefresh(); } return; }
     inboxDrop(m); renderAll(); sheetRefresh && sheetRefresh(); GiftEnvelope.show(r.egg); return; }
-  if (m.k === 'visita'){ inboxDrop(m); closeAllSheets(); visitFromCode(m.v, true); return; }
-  if (m.k === 'musica'){ inboxDrop(m); screenMusic(m.v); return; }
-  if (m.k === 'cria'){ const f = friendGenome(m.v); inboxDrop(m);
+  if (m.k === 'visita'){ if (!activePet()){ toast('Vendrá en cuanto nazca tu mascota.'); return; } closeAllSheets(); visitFromCode(m.v, true, () => inboxDrop(m)); return; }      // «Ahora no» la deja en el buzón
+  if (m.k === 'musica'){ const p = musicParse(m.v), L = musicList();
+    if (p && L.length < MUSIC_MAX && !L.some(c => c.c === musicCode(p))) L.push({ id: 'm' + Date.now().toString(36), name: cleanName(p.name || 'Canción de ' + m.n, 24), c: musicCode(p) });      // se queda guardada en tus canciones
+    inboxDrop(m); screenMusic(m.v); return; }
+  if (m.k === 'cria'){ const f = friendGenome(m.v);
+    if (f.g && state.pendingCria && state.pendingCria !== encodeGenome(f.g)){ toast('Ya tienes otra invitación de cría en el Nido. Usa esa primero: esta te espera aquí.'); return; }
+    inboxDrop(m);
     if (!f.g){ toast('Esa invitación no se puede leer.'); sheetRefresh && sheetRefresh(); return; }
     state.pendingCria = encodeGenome(f.g); save(); screenNest(); toast(`La mascota de ${m.n} está lista para criar contigo.`); return; }
   if (m.k === 'reto'){ inboxDrop(m); screenGames(); return; }
@@ -9123,13 +9159,14 @@ async function shareInvite(){
 async function acceptInvite(inv){
   await myBz();
   if (inv.bz === myBzCache){ toast('Esa invitación es tuya: mándasela a un amigo.'); return; }
+  if (Array.isArray(state.frOut)) state.frOut = state.frOut.filter(x => x !== inv.bz);
   const f = addFriend(inv.bz, inv.n); if (!f){ toast('No caben más amigos.'); return; }
   SFX.happy(); sheetRefresh && sheetRefresh();
   const r = await friendSend(f, 'amigo', '');
   toast(r.ok ? `¡${f.n} y tú ya sois amigos!` : `${f.n} ya está en tus amigos. ${r.err}`);
 }
 /* «Mándaselo directo a:» con un botón por amigo. Sin amigos (o sin servidor), nada. */
-function friendChipsEl(k, v){
+function friendChipsEl(k, v, once){
   const L = friendsList(); if (!friendsReady() || !L.length) return null;
   const box = el('div', 'frsend'); box.appendChild(el('div', 'hint', 'Mándaselo directo a:'));
   const row = el('div', 'frchips');
@@ -9137,7 +9174,7 @@ function friendChipsEl(k, v){
     const b = el('button', 'cta sm ghost', f.n); b.dataset.bz = f.bz;
     b.onclick = async e => { e.stopPropagation(); if (b.disabled) return; b.disabled = true; SFX.tap(); b.textContent = '…';
       const r = await friendSend(f, k, v);
-      if (r.ok){ b.innerHTML = icon('check') + f.n; b.classList.add('sent'); SFX.happy(); toast(`¡Mandado a ${f.n}!`); }
+      if (r.ok){ b.innerHTML = icon('check') + f.n; b.classList.add('sent'); if (once) for (const x of row.children) if (x !== b) x.disabled = true; SFX.happy(); toast(`¡Mandado a ${f.n}!`); }
       else { b.disabled = false; b.textContent = f.n; SFX.refuse && SFX.refuse(); toast(r.err); } };
     row.appendChild(b); }
   box.appendChild(row); return box;
@@ -9187,7 +9224,7 @@ function screenFriends(opts){
       hi.onclick = async () => { hi.disabled = true; const r = await friendSend(f, 'hola', activePet() ? activePet().name : ''); toast(r.ok ? `¡Saludo mandado a ${f.n}!` : r.err); if (!r.ok) hi.disabled = false; };
       const rm = el('button', 'cta sm ghost', '✕'); rm.setAttribute('aria-label', 'Quitar a ' + f.n);
       rm.onclick = () => { if (!rm.dataset.sure){ rm.dataset.sure = '1'; rm.textContent = 'Quitar'; toast(`Toca otra vez para quitar a ${f.n}.`); return; }
-        state.friends = friendsList().filter(x => x.bz !== f.bz); save(); sheetRefresh(); };
+        state.friends = friendsList().filter(x => x.bz !== f.bz); state.frOut = (Array.isArray(state.frOut) ? state.frOut : []).filter(x => x !== f.bz).concat(f.bz).slice(-100); state.inbox = inboxList().filter(m => m.from !== f.bz); save(); sheetRefresh(); };
       btns.appendChild(hi); btns.appendChild(rm); body.appendChild(c); }
     const ivb = el('button', 'cta gold block', icon('gift') + 'Invitar a un amigo'); ivb.id = 'frInvite'; ivb.style.marginTop = 'var(--s3)';
     ivb.onclick = () => { SFX.tap(); shareInvite(); }; body.appendChild(ivb);
@@ -9270,7 +9307,7 @@ function screenNavidad(){
     const g = el('div', 'navcal'), op = navOpened();
     for (const d of navDays()){ const o = op.includes(d.key);
       const t = el('div', 'navday' + (d.big ? ' big' : '') + (o ? ' op' : d.ready ? ' ready' : ''));
-      t.innerHTML = `<b>${d.date.getDate()}</b><small>${d.big ? d.big.name : d.date.toLocaleDateString('es-ES', { weekday:'short' }).replace('.', '')}</small>${o ? icon('check') : d.ready ? icon('gift') : ''}`;
+      t.innerHTML = `<b>${d.date.getDate()}</b><small>${d.big ? d.big.name.replace(/^Noche/, 'Noche&shy;') : d.date.toLocaleDateString('es-ES', { weekday:'short' }).replace('.', '')}</small>${o ? icon('check') : d.ready ? icon('gift') : ''}`;
       if (d.big && d.big.cos) t.title = COSMETIC_BY_ID[d.big.cos].name;
       g.appendChild(t); }
     body.appendChild(g);
@@ -11314,13 +11351,13 @@ function visitPostalPet(pc){
   return p;
 }
 /* Desde un enlace o un código: «¡Viene de visita!» con «Que pase» o «Ahora no». */
-function visitFromCode(raw, fromLink){
+function visitFromCode(raw, fromLink, onOk){
   const v = visitParse(raw);
-  if (v.err){ SFX.refuse(); toast(v.err); return false; }
+  if (v.err){ SFX.refuse(); toast(v.err); if (onOk) onOk(); return false; }
   const pet = activePet();
   if (!pet || !pet.genoma){ state.pendingLink = { k:'visita', v: v.code + '~' + v.name + (v.ropa && v.ropa.length ? '&r=' + v.ropa.join('.') : '') }; save(); toast('Guardado: vendrá en cuanto nazca tu mascota.'); return false; }
   const cur = visitorPet();
-  if (cur && state.visita.code === v.code){ toast(`${cur.name} ya está aquí de visita.`); return false; }
+  if (cur && state.visita.code === v.code){ toast(`${cur.name} ya está aquí de visita.`); if (onOk) onOk(); return false; }
   const guest = makePet({ genoma: v.g }); guest.name = v.name; guest.stage = 'adult'; guest.expTotal = 150;
   for (const id of v.ropa || []) guest.cosmetics[COSMETIC_BY_ID[id].anchor] = id;
   const go = fromLink ? openModal : (t, b) => openSheet(t, b);
@@ -11333,7 +11370,7 @@ function visitFromCode(raw, fromLink){
     body.appendChild(card);
     const row = el('div', 'row'); row.style.cssText = 'gap:10px;margin-top:var(--s4)';
     const ok = el('button', 'cta block', '¡Que pase!');
-    ok.onclick = () => { SFX.happy(); if (fromLink) closeModal(); else { while (sheetIsOpen()) closeSheet(); } visitArrive(v); };
+    ok.onclick = () => { SFX.happy(); if (fromLink) closeModal(); else { while (sheetIsOpen()) closeSheet(); } visitArrive(v); if (onOk) onOk(); };
     const no = el('button', 'cta ghost block', 'Ahora no');
     no.onclick = () => { SFX.tap(); if (fromLink) closeModal(); else closeSheet(); };
     row.appendChild(ok); row.appendChild(no); body.appendChild(row);
@@ -11819,7 +11856,7 @@ const Game = {
         save();
       }
       if (won){ SFX.win(); if (!inArena) popStars(8, SCREEN.gold); } else SFX.lose();
-      const msg = !won ? 'Se ha escapado. Prueba otra vez.'
+      const msg = !won ? (id === 'feed' ? 'Esa no era la que pedía. ¿Otra vez?' : id === 'dress' ? 'Se ha acabado el tiempo. ¿Otra vez?' : 'Casi. ¿Lo intentáis otra vez?')
         : paid ? (def.stat ? `${STAT_META[def.stat].name} al máximo.` : id === 'lull' ? 'Se ha quedado dormidita.' : '¡Qué guapa!')
         : def.stat ? `${pet.name} apenas lo necesitaba: sin premio esta vez.` : id === 'lull' ? 'Se ha quedado dormidita.' : '¡Qué guapa! El premio vuelve en un rato.';
       if (inArena){
@@ -11827,7 +11864,7 @@ const Game = {
         if (won && def.stat) gains.push({ icon:STAT_ICON[def.stat], txt:'100', cls:'happy' });
         if (id === 'lull' && won) gains.push({ icon:'happy', txt:'+20', cls:'happy' }, { icon:'energy', txt:'+10' });
         if (paid) gains.push({ icon:'coin', txt:'+2', cls:'coin' }, { icon:'star', txt:'+1 exp' });
-        Arena.result({ pet, verdict: won ? '¡Bien hecho!' : 'Uy…', score:null, gains, note:msg,
+        Arena.result({ pet, verdict: won ? '¡Bien hecho!' : '¡Casi!', score:null, gains, note:msg,
           again: id === 'lull' ? null : () => Game.start(id, pet, false), canAgain:true, againLabel:'Otra vez', happy:won });
       } else {
         toast(!won ? msg : paid ? msg + ' +1 de experiencia y 2 monedas.' : msg);
@@ -13534,7 +13571,7 @@ const Arena = {
     const hop = this.endHappy ? Math.round(Math.abs(Math.sin(t / 260)) * 8) : 0;
     const top = Math.max(44, Math.round(this.H * .3 - SPR * S / 2));
     PX(c, this.W / 2 - 30 + hop, top + SPR * S + 2, 60 - hop * 2, 4, 'rgba(120,90,160,.18)');
-    drawPet(c, p, t, { x: Math.round(this.W / 2 - SPR * S / 2), y: top - hop, scale: S, emotion: this.endHappy ? 'feliz' : 'puchero', lift: this.endHappy ? [3, 3] : null });
+    drawPet(c, p, t, { x: Math.round(this.W / 2 - SPR * S / 2), y: top - hop, scale: S, emotion: this.endHappy ? 'feliz' : 'contenta', lift: this.endHappy ? [3, 3] : [1, 1] });
   },
   result(o){
     const end = $('arenaEnd'); end.innerHTML = '';
@@ -20708,6 +20745,8 @@ if (false){                                        // versión publicada: sin ga
 }
 /* Si ya tenías los avisos puestos y ahora hay servidor, te apunta sola (sin volver a pedir permiso). */
 setTimeout(() => { try { if (avisosOn() && pushReady() && !state.settings.pushOn && Notification.permission === 'granted') pushSubscribe(); } catch(e){} }, 4000);
+/* Pide al navegador que no borre la partida para hacer sitio (Safari y Chrome lo respetan en las apps instaladas). */
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => { if (!p) return navigator.storage.persist(); }).catch(() => {}); } catch(e){}
 /* Amigos: mira el buzón al abrir y al volver a la app. Y, la primera vez en el navegador del móvil, cómo instalarla. */
 setTimeout(() => { try { myBz().catch(() => {}); inboxFetch(true); } catch(e){} }, 2500);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(() => { try { inboxFetch(); } catch(e){} }, 900); });
