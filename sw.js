@@ -1,8 +1,9 @@
 /* PETMI · trabajador de servicio: primero la red (las actualizaciones llegan al momento)
    y, sin conexión, lo guardado. La partida vive en localStorage y no se toca aquí.
    También da los avisos: lee la agenda que el juego deja en IndexedDB y decide si toca uno
-   (solo si están activados, como mucho uno al día y nunca de 21:30 a 9:30). */
-const CACHE = 'petmi-v67';
+   (solo si están activados, como mucho uno al día y nunca de 21:30 a 9:30). Si hay servidor
+   de avisos, los manda él (evento push) y este solo los enseña. */
+const CACHE = 'petmi-v68';
 const FILES = ['./', './index.html', './manifest.webmanifest', './privacidad.html', './petmi-icon-192.png', './petmi-icon-512.png', './petmi-icon-180.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -48,18 +49,27 @@ const quiet = t => { const d = new Date(t), h = d.getHours() + d.getMinutes() / 
 async function avisosCheck(now){
   now = now || Date.now();
   const ag = await get('agenda'); if (!ag || !ag.on || !Array.isArray(ag.events)) return 'apagados';
+  if (ag.push) return 'los manda el servidor';                         /* con servidor, él decide: así nunca llegan dos */
   if (quiet(now)) return 'noche';
   const last = await get('ultimo');
   if (last && last.day === dayKey(now)) return 'ya hubo uno hoy';
   const wins = await self.clients.matchAll({ type:'window', includeUncontrolled:true });
   if (wins.some(c => c.visibilityState === 'visible')) return 'la app está a la vista';
-  const e = ag.events.find(x => x.at <= now && x.at > now - 24 * 3600000);
+  const due = ag.events.filter(x => x.at <= now && x.at > now - 24 * 3600000).sort((a, b) => ((a.pri ?? 9) - (b.pri ?? 9)) || (a.at - b.at));
+  const e = due[0];
   if (!e) return 'nada pendiente';
   const m = e.late && now - e.at > 30 * 60000 ? e.late : e;               /* si llega tarde, lo dice como ya pasado */
   await self.registration.showNotification(m.title, { body: m.body, icon:'petmi-icon-192.png', badge:'petmi-icon-192.png', tag:'petmi-' + e.k, data:{ k: e.k } });
   await put('ultimo', { day: dayKey(now), k: e.k, at: now });
   return 'aviso: ' + e.k;
 }
+/* Un aviso que llega del servidor (también en iPhone): se enseña siempre, como pide el sistema. */
+self.addEventListener('push', e => {
+  let d = {}; try { d = e.data ? e.data.json() : {}; } catch(err){}
+  const title = d.title || 'PETMI', body = d.body || 'Tu mascota te espera.';
+  e.waitUntil(self.registration.showNotification(title, { body, icon:'petmi-icon-192.png', badge:'petmi-icon-192.png', tag:'petmi-' + (d.k || 'aviso'), data:{ k: d.k } })
+    .then(() => put('ultimo', { day: dayKey(Date.now()), k: d.k, at: Date.now() })));
+});
 self.addEventListener('periodicsync', e => { if (e.tag === 'petmi-avisos') e.waitUntil(avisosCheck()); });
 self.addEventListener('message', e => {
   const d = e.data || {};

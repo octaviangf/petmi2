@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
 <!-- Seguridad: el juego solo habla con su propia web y, si activas el tiempo real, con Open-Meteo. Nada más. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://api.open-meteo.com https://geocoding-api.open-meteo.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://api.open-meteo.com https://geocoding-api.open-meteo.com https://*.workers.dev; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FDEFF5">
@@ -8742,7 +8742,8 @@ function screenSettings(){
       const inst = installState() === 'installed';
       c5.appendChild(el('p', 'hint', !sup ? (isIOS() && !inst ? 'En el iPhone, primero instala PETMI (arriba): así podrá avisarte.' : 'Este navegador no puede enviar avisos.')
         : perm === 'denied' ? 'Los avisos están bloqueados en los ajustes del navegador para esta página.'
-        : on ? (isIOS() ? 'En el iPhone, Apple no deja avisar con la app cerrada sin un servidor: verás un punto en el icono cuando te espere algo, y avisos mientras esté abierta.'
+        : on ? (pushOn() ? 'Te llegan aunque PETMI esté cerrada, también en iPhone: como mucho uno al día y nunca de noche.'
+               : isIOS() ? 'En el iPhone, Apple no deja avisar con la app cerrada sin un servidor: verás un punto en el icono cuando te espere algo, y avisos mientras esté abierta.'
                : avisosPeriodic() && inst ? 'Te llegan aunque PETMI esté cerrada. El móvil decide cuándo mirar, así que pueden tardar un poco.'
                : 'Te llegan mientras PETMI siga abierta, aunque estés en otra app. Instalada en Android llegan también con ella cerrada.')
         : 'Solo lo necesario: como mucho uno al día, nunca de noche (de 21:30 a 9:30) y eliges cuáles.'));
@@ -8842,12 +8843,19 @@ try {
    (sincronización periódica) y el trabajador de servicio mira la agenda que el juego le deja en
    IndexedDB; con la app abierta en segundo plano, a la hora justa. En iPhone, Apple no deja avisar
    con la app cerrada sin un servidor: solo un punto en el icono al salir si te espera algo. */
+/* Orden = importancia: si el mismo día tocan dos, sale el de más arriba. */
 const AVISO_KINDS = [
-  { id:'huevo',   name:'El huevo va a abrirse',   on:true },
-  { id:'cuidado', name:'Necesita algo',           on:true,  sub:'hambre, baño o ganas de jugar (bebés y jóvenes)' },
-  { id:'huerto',  name:'Algo listo en el huerto', on:true },
-  { id:'regalo',  name:'Regalo del día',          on:false },
+  { id:'huevo',     name:'El huevo va a abrirse',         on:true },
+  { id:'cumple',    name:'Cumpleaños y cumplemeses',      on:true },
+  { id:'crecer',    name:'Ya puede crecer más',           on:true,  sub:'cuando vuelve a tener ganas de crecer' },
+  { id:'cuidado',   name:'Necesita algo',                 on:true,  sub:'hambre, baño o ganas de jugar (bebés y jóvenes)' },
+  { id:'huerto',    name:'Algo listo en el huerto',       on:true },
+  { id:'postal',    name:'Postales del Vecindario',       on:false },
+  { id:'temporada', name:'Temporada nueva y mercadillo',  on:false },
+  { id:'regalo',    name:'Regalo del día',                on:false },
+  { id:'racha',     name:'Tu racha de días',              on:false, sub:'una vez, por la tarde, si aún no has pasado' },
 ];
+const AVISO_PRI = Object.fromEntries(AVISO_KINDS.map((k, i) => [k.id, i]));
 const AVISOS_DB = 'petmi-avisos';
 const avisosCfg = () => { const s = state.settings; if (!s.avisosTipos || typeof s.avisosTipos !== 'object') s.avisosTipos = {}; return s.avisosTipos; };
 const avisoTipoOn = id => { const t = avisosCfg(); return id in t ? !!t[id] : AVISO_KINDS.find(k => k.id === id).on; };
@@ -8857,31 +8865,107 @@ const isIOS = () => { try { return /iphone|ipad|ipod/i.test(navigator.userAgent 
 /* La agenda: lo que va a pasar y cuándo, con el texto ya escrito. Solo cosas ciertas. */
 function avisosAgenda(now){
   now = now || Date.now(); const ev = [], pet = activePet(), nm = pet ? pet.name : 'Tu mascota';
+  const at10 = (d, h) => { const t = new Date(now); return new Date(t.getFullYear(), t.getMonth(), t.getDate() + d, h || 10, 0).getTime(); };
+  const add = (k, at, title, body, late) => ev.push(Object.assign({ k, at, pri: AVISO_PRI[k], title, body }, late ? { late } : {}));
   if (avisoTipoOn('huevo')){ const egg = state.eggs.find(e => e.id === state.nestEggId);
-    if (egg && housePets().length < MAX_ACTIVE_PETS){ const at = now + eggLeft(egg) * 1000; ev.push({ k:'huevo', at, title:'¡Toc, toc!', body:'El huevo del nido está a punto de abrirse. ¿Vienes a verlo?',
-      late:{ title:'¡Ha nacido alguien!', body:'El huevo del nido se ha abierto. ¿Vienes a conocerla?' } }); } }
+    if (egg && housePets().length < MAX_ACTIVE_PETS) add('huevo', now + eggLeft(egg) * 1000, '¡Toc, toc!', 'Algo se mueve dentro del huevo del nido… ¡está a punto de abrirse!',
+      { title:'¡Ha nacido alguien!', body:'El huevo del nido se ha abierto. Ven a conocerla.' }); }
+  if (avisoTipoOn('cumple')){
+    /* El próximo cumplemés de cada una (la fecha es segura): ese día a las 10:00. */
+    let best = null;
+    for (const p of housePets()){ if (!p.genoma) continue;
+      for (let d = 0; d <= 32; d++){ const t = at10(d); const c = cumpleOf(p, t);
+        if (c && c.late === 0 && p.cumpleKey !== c.key){ if (!best || t < best.at) best = { at: t, p, c }; break; } } }
+    if (best){ const { p, c } = best;
+      add('cumple', Math.max(best.at, now), c.years ? `¡Feliz cumpleaños, ${p.name}!` : `¡${p.name} cumple ${plural(c.months, 'mes', 'meses')}!`,
+        c.years ? `Hoy cumplo ${plural(c.years, 'año', 'años')} contigo. ¡Te espero con las velas puestas!` : `Hoy hace ${plural(c.months, 'mes', 'meses')} que estoy contigo. Te he guardado un trozo de tarta.`); }
+  }
+  if (avisoTipoOn('crecer')){
+    /* Si alguna ya no puede crecer más hoy, avisa cuando vuelva a poder (la siguiente tanda). */
+    const p = housePets().find(q => q.stage !== 'relocated' && levelOf(q) < LEVEL_CAP && growRoom(q) < 1);
+    if (p) add('crecer', nextTandaAt(now), p.name, 'Ya puedo crecer otro poquito. ¿Jugamos un rato?');
+  }
   if (avisoTipoOn('cuidado')){
     /* Cuándo bajará de 25 lo más bajo de cada bebé o joven (las barras solo bajan hasta 8 horas fuera). */
     let best = null;
     for (const p of housePets()) if (p.stage !== 'relocated' && isCareStage(p)){
       const mult = p.asleep ? .4 : 1;
-      for (const [k, txt] of [['hunger', 'tiene hambre'], ['cleanliness', 'quiere un baño'], ['happiness', 'quiere jugar contigo']]){
+      for (const [k, txt] of [['hunger', 'Me suenan las tripas… ¿me das algo de comer?'], ['cleanliness', 'Me he ensuciado jugando. ¿Me das un baño?'], ['happiness', 'Te echo de menos. ¿Jugamos un rato?']]){
         const v = p.stats[k], h = (v - 25) / (100 / NEED_HOURS * mult);
         if (h <= OFFLINE_DECAY_CAP_HOURS){ const at = now + Math.max(0, h) * 3600000; if (!best || at < best.at) best = { at, txt, nm:p.name }; }
       }
     }
-    if (best) ev.push({ k:'cuidado', at: best.at, title: best.nm, body: `${best.nm} ${best.txt}. Cuando puedas, pásate.` });
+    if (best) add('cuidado', best.at, best.nm, best.txt);
   }
   if (avisoTipoOn('huerto') && state.huerto && state.huerto.pots){
     let first = null;
     state.huerto.pots.forEach(p => { if (!p || !SEED_BY_ID[p.s]) return; const S = SEED_BY_ID[p.s], g = clamp(+p.g || 0, 0, 1);
       const at = (+p.last || now) + (1 - g) * S.hours * 3600000 * 2;                        // sin regar crece a la mitad: lo seguro
       if (!first || at < first.at) first = { at, S }; });
-    if (first) ev.push({ k:'huerto', at: first.at, title:'Huerto', body: first.S.ready });
+    if (first) add('huerto', first.at, 'Huerto', first.S.ready);
   }
-  if (avisoTipoOn('regalo')){ const d = new Date(now); const t = new Date(d.getFullYear(), d.getMonth(), d.getDate() + (state.daily.lastDay === todayKey() ? 1 : 0), 10, 0).getTime();
-    ev.push({ k:'regalo', at: Math.max(t, now), title:'Regalo del día', body:`${nm} ha visto un regalo nuevo en casa.` }); }
-  return ev.sort((a, b) => a.at - b.at).slice(0, 8);
+  if (avisoTipoOn('postal')){
+    const hood = state.neighborhood.map(petById).filter(Boolean);
+    if (hood.length){ const ready = hood.filter(postalReady).length;
+      add('postal', ready ? Math.max(at10(0), now) : at10(1), 'Vecindario', hood.length > 1 ? 'Tus vecinas te han escrito: hay postales en el buzón.' : `${hood[0].name} te ha escrito: tienes una postal en el buzón.`); }
+  }
+  if (avisoTipoOn('temporada')){
+    /* La próxima temporada (día 1 del mes en que cambia) y el próximo mercadillo (primer sábado del mes). */
+    const t0 = new Date(now), seasonOfM = m => Object.keys(SEASONS).find(k => SEASONS[k].m.includes(m));
+    for (let i = 1; i <= 3; i++){ const d = new Date(t0.getFullYear(), t0.getMonth() + i, 1, 10, 0);
+      if (seasonOfM(d.getMonth()) !== seasonOfM(t0.getMonth())){ const k = seasonOfM(d.getMonth());
+        add('temporada', d.getTime(), `¡Llega ${SEASONS[k].name.toLowerCase()}!`, `Hay ropa y colores nuevos de ${SEASONS[k].name.toLowerCase()} en la Tienda.`); break; } }
+    for (let i = 0; i <= 1; i++){ const first = new Date(t0.getFullYear(), t0.getMonth() + i, 1); const sat = new Date(first.getFullYear(), first.getMonth(), 1 + ((6 - first.getDay() + 7) % 7), 10, 0);
+      if (sat.getTime() + 3600000 > now){ add('temporada', Math.max(sat.getTime(), now), 'Mercadillo del tiempo', 'Este fin de semana está toda la ropa del tiempo en la Tienda.'); break; } }
+  }
+  if (avisoTipoOn('regalo')){ const t = at10(state.daily.lastDay === todayKey() ? 1 : 0);
+    add('regalo', Math.max(t, now), nm, 'He visto un regalo nuevo en casa. ¿Lo abrimos?'); }
+  if (avisoTipoOn('racha') && state.daily.lastDay === yesterdayKey() && (state.daily.streak | 0) >= 3){
+    const t = at10(0, 18) + 30 * 60000; if (t > now) add('racha', t, nm, `Llevamos ${plural(state.daily.streak, 'día', 'días')} seguidos. Pásate hoy y seguimos la racha.`);
+  }
+  return ev.filter(e => isFinite(e.at)).sort((a, b) => a.at - b.at).slice(0, 12);
+}
+/* --- Avisos empujados (Web Push) -------------------------------------------------------
+   En iPhone una web instalada no puede despertarse sola: los avisos le llegan desde un pequeño
+   servidor gratuito (Cloudflare Workers) que guarda la agenda de cada móvil y, si toca, le
+   manda uno. Con PUSH_URL vacío, todo sigue como antes (el móvil se despierta solo, en Android). */
+const PUSH_URL = '';                                         // p. ej. https://petmi-avisos.tu-cuenta.workers.dev
+const VAPID_PUBLIC = 'BN3PSY-bBx8EB1_Uf4miAJUaHH3k8F59_siwO7NvkJiRxz64MytAlh3hehplAtQ16kN5C9ehcq_7EsWMQhcUnZ4';
+const pushReady = () => { try { return !!PUSH_URL && 'PushManager' in window && 'serviceWorker' in navigator; } catch(e){ return false; } };
+const pushOn = () => !!(pushReady() && state.settings.pushOn);
+function devId(){ let id = null; try { id = localStorage.getItem('petmi.dev'); } catch(e){}
+  if (!id || !/^[A-Za-z0-9_-]{16,40}$/.test(id)){ const a = new Uint8Array(16); (crypto.getRandomValues ? crypto.getRandomValues(a) : a.forEach((_, i) => a[i] = Math.random() * 256 | 0));
+    id = btoa(String.fromCharCode(...a)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); try { localStorage.setItem('petmi.dev', id); } catch(e){} }
+  return id; }
+const b64uBytes = s => { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; const b = atob(s), o = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) o[i] = b.charCodeAt(i); return o; };
+async function pushSubscribe(){
+  if (!pushReady()) return false;
+  try { const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uBytes(VAPID_PUBLIC) });
+    state.settings.pushOn = true; save(); await pushSync(true, sub, true); return true;
+  } catch(e){ state.settings.pushOn = false; return false; }
+}
+let pushSent = '', pushAt = 0;
+async function pushSync(force, sub, test){
+  if (!pushReady() || !state.settings.pushOn) return;
+  const ev = avisosOn() && Notification.permission === 'granted' ? avisosAgenda() : [];
+  const sig = JSON.stringify(ev.map(e => [e.k, Math.round(e.at / 600000), e.title, e.body]));   // al cambiar algo de verdad (a 10 minutos)
+  if (!test && sig === pushSent && Date.now() - pushAt < 6 * 3600000) return;          // nada nuevo que contar
+  if (!force && !test && Date.now() - pushAt < 5 * 60000) return;
+  try { if (!sub){ const reg = await navigator.serviceWorker.ready; sub = await reg.pushManager.getSubscription(); }
+    if (!sub){ state.settings.pushOn = false; return; }
+    let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch(e){}
+    const r = await fetch(PUSH_URL.replace(/\/$/, '') + '/sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
+      body: JSON.stringify({ id: devId(), on: avisosOn(), sub: sub.toJSON(), tz, off: new Date().getTimezoneOffset(), events: ev, test: !!test }) });
+    if (r.ok){ pushSent = sig; pushAt = Date.now(); }
+  } catch(e){}
+}
+async function pushOff(){
+  if (!PUSH_URL) return;
+  try { await fetch(PUSH_URL.replace(/\/$/, '') + '/sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: devId(), on: false }) }); } catch(e){}
+  try { const reg = await navigator.serviceWorker.ready; const sub = await reg.pushManager.getSubscription(); if (sub) await sub.unsubscribe(); } catch(e){}
+  state.settings.pushOn = false; save();
 }
 function avisosIDB(fn){
   try { if (typeof indexedDB === 'undefined') return;
@@ -8894,7 +8978,8 @@ let avisosAt = 0;
 function avisosSync(force){
   if (!force && Date.now() - avisosAt < 60000) return; avisosAt = Date.now();
   const on = avisosOn() && typeof Notification !== 'undefined' && Notification.permission === 'granted';
-  avisosIDB(st => st.put({ on, written: Date.now(), events: on ? avisosAgenda() : [] }, 'agenda'));
+  avisosIDB(st => st.put({ on, written: Date.now(), events: on ? avisosAgenda() : [], push: pushOn() }, 'agenda'));
+  if (pushOn()) pushSync(force);
 }
 /* Con la app en segundo plano: a la hora justa, el trabajador de servicio decide (uno al día, horas tranquilas). */
 let avisoTimers = [];
@@ -8902,7 +8987,7 @@ function avisosHidden(){
   avisosSync(true); avisoTimers.forEach(clearTimeout); avisoTimers = [];
   if (!avisosOn()) return;
   const now = Date.now();
-  for (const e of avisosAgenda(now)) if (e.at - now < 4 * 3600000)
+  if (!pushOn()) for (const e of avisosAgenda(now)) if (e.at - now < 4 * 3600000)
     avisoTimers.push(setTimeout(() => { try { navigator.serviceWorker.controller && navigator.serviceWorker.controller.postMessage({ type:'avisos-check' }); } catch(err){} }, Math.max(1000, e.at - now)));
   /* Punto en el icono (también en iPhone): solo si algo te espera ya. */
   try { const ready = avisosAgenda(now).filter(e => e.at <= now + 60000).length;
@@ -8919,6 +9004,8 @@ async function avisosEnable(){
   if (p === 'default'){ try { p = await Notification.requestPermission(); } catch(e){ p = 'denied'; } }
   if (p !== 'granted'){ toast(p === 'denied' ? 'Los avisos están bloqueados en los ajustes del navegador.' : 'Sin permiso, no hay avisos.'); return false; }
   state.settings.avisos = true; save(); avisosSync(true);
+  /* Con servidor (también en iPhone): el aviso de prueba lo manda él, y así se comprueba que llega. */
+  if (await pushSubscribe()){ try { const reg = await navigator.serviceWorker.ready; if (reg.periodicSync) await reg.periodicSync.unregister('petmi-avisos'); } catch(e){} return true; }
   try { const reg = await navigator.serviceWorker.ready;
     if (reg.periodicSync){ try { const st = await navigator.permissions.query({ name:'periodic-background-sync' }); if (st.state === 'granted') await reg.periodicSync.register('petmi-avisos', { minInterval: 4 * 3600000 }); } catch(e){} }
     const pet = activePet();
@@ -8927,7 +9014,7 @@ async function avisosEnable(){
   return true;
 }
 async function avisosDisable(){
-  state.settings.avisos = false; save(); avisosSync(true);
+  state.settings.avisos = false; save(); avisosSync(true); pushOff();
   try { const reg = await navigator.serviceWorker.ready; if (reg.periodicSync) await reg.periodicSync.unregister('petmi-avisos'); } catch(e){}
 }
 const avisosPeriodic = () => { try { return 'serviceWorker' in navigator && 'periodicSync' in ServiceWorkerRegistration.prototype; } catch(e){ return false; } };
@@ -20227,6 +20314,8 @@ if (false){                                        // versión publicada: sin ga
   window.addEventListener('orientationchange', () => setTimeout(fitDevice, 160));
   if (isPhone()) lockOrientation('portrait');        // solo en el móvil (app instalada); tabletas y ordenadores, libres
 }
+/* Si ya tenías los avisos puestos y ahora hay servidor, te apunta sola (sin volver a pedir permiso). */
+setTimeout(() => { try { if (avisosOn() && pushReady() && !state.settings.pushOn && Notification.permission === 'granted') pushSubscribe(); } catch(e){} }, 4000);
 window.__petmiOk = true;                              // arrancó: la red de seguridad de arriba ya no hace falta
 </script>
 </body>
