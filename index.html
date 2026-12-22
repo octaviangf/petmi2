@@ -396,7 +396,8 @@ canvas.gth{ display:block; image-rendering:pixelated; }
   padding:12px 22px 13px; border-radius:24px; background:rgba(255,255,255,.96); border:2px dashed #FFB3C6; text-align:center;
   box-shadow:0 4px 0 rgba(255,159,187,.35), 0 14px 30px -12px rgba(78,65,102,.45); pointer-events:none; width:max-content; max-width:86vw; }
 #arenaGo.on{ display:flex; }
-#arenaGo b{ font-size:19px; color:var(--ink-deep); animation:breathe 1.6s ease-in-out infinite; }
+#arenaGo b{ font-size:19px; color:var(--ink-deep); animation:breatheSoft 1.6s ease-in-out infinite; }
+@keyframes breatheSoft{ 50%{ opacity:.8 } }   /* «Toca para empezar»: late, pero siempre se lee */
 #arenaGo small{ font-size:14px; font-weight:600; color:var(--ink-soft); }
 #arenaEnd{ position:absolute; left:0; right:0; bottom:0; padding:0 14px calc(env(safe-area-inset-bottom) + 16px); display:none; justify-content:center; }
 #arenaEnd.on{ display:flex; }
@@ -6840,6 +6841,7 @@ function openSheet(title, build, push, live, opts){
   sheetRefresh();
   renderWallet();
   $('sheet').classList.add('on');
+  $('sheetBody').scrollTop = 0;                     // con la hoja ya visible: si no, el navegador le devolvía el scroll de la pantalla anterior
   if (!wasOpen) SFX.open();
 }
 function openModal(title, build, primary){
@@ -8409,7 +8411,7 @@ function screenShop(){
         if (notNow.length) info.appendChild(el('span', 'sub', notNow.map(c => `${c.name}: ${c.wx ? wxWhen(c.wx).charAt(0).toLowerCase() + wxWhen(c.wx).slice(1) : palWhen(VARIANT[c.id].pal).charAt(0).toLowerCase() + palWhen(VARIANT[c.id].pal).slice(1)}.`).join(' ')));
       } else {
         const gold = COSMETICS.filter(c => c.gold);
-        info.appendChild(el('span', 'chip', `${icon('medal3')}Premios de oro: ${gold.filter(c => owns(c.id)).length} de ${gold.length}`));
+        info.appendChild(el('span', 'chip', `${icon('medal3')}Oros: ${gold.filter(c => owns(c.id)).length} de ${gold.length}`));
       }
       card.appendChild(info);
       body.appendChild(card);
@@ -10444,7 +10446,8 @@ function musicStage(cv, pet){
   PX(x, 0, H - 14, W, 14, '#C9B3F2'); PX(x, 0, H - 14, W, 2, '#E3D2F5');
   if (!pet || !pet.genoma) return;
   const p = musicPlay, k = p && p.at ? Math.min(1, (t - p.at) / p.len) : 1, r = p && p.i >= 0 ? p.m.notes[p.i] : 0;
-  const S = 3, G = geoOf(pet.genoma.silueta, pet.stage, false), cx = Math.round(W / 2), ground = H - 10;
+  const G = geoOf(pet.genoma.silueta, pet.stage, false), cx = Math.round(W / 2), ground = H - 10;
+  const S = Math.max(2, Math.min(3, Math.floor((ground - 4) / Math.max(1, G.bottom - (G.headTop || 0) + 7))));   // las adultas grandes no caben a 3: a 2, enteras
   const hop = r ? Math.round(Math.sin(Math.min(1, k * 1.6) * Math.PI) * (2 + r * .7)) : 0;
   hEllipse(x, cx, ground + 1, (G.right - G.left) * S / 2 * (1 - hop / 30), 3, 'rgba(120,90,160,.22)');
   const emo = r && k < .8 ? 'chu' : p ? 'feliz' : 'contenta';
@@ -11240,7 +11243,7 @@ const visitStays = pet => `${pet.name} se queda contigo: a tu amigo le llega una
 function shareVisit(pet){
   const link = visitLink(pet), t = `¡${pet.name} quiere ir de visita a tu casa en PETMI! Ábrelo aquí y pasará el día contigo: ${link}`;
   const mv = link.match(/[?&]visita=([^&#]*)(?:&r=([^&#]*))?/) || [], vv = safeDecode(mv[1] || '') + (mv[2] ? '&r=' + safeDecode(mv[2]) : '');
-  friendPicker({ k:'visita', v: vv, title:`Mandar a ${pet.name} de visita`, other: () => {
+  friendPicker({ k:'visita', v: vv, title:`${pet.name} de visita`, other: () => {
     try { if (navigator.share){ toast(visitStays(pet)); navigator.share({ title:'PETMI · De visita', text:t }).catch(() => {}); return; } } catch(e){}
     copyText(t).then(ok => toast(ok ? `Invitación copiada. ${visitStays(pet)}` : 'No se ha podido copiar.')); } });
 }
@@ -11378,7 +11381,7 @@ function visitCard(body){
     c.appendChild(bye);
   } else c.appendChild(el('p', 'hint', 'Pega el enlace o el código de la mascota de un amigo y vendrá a pasar el día en tu casa.'));
   const row = el('div', 'row'); row.style.cssText = 'gap:8px;margin-top:10px';
-  const inp = document.createElement('input'); inp.type = 'text'; inp.className = 'namefield'; inp.placeholder = 'Enlace o código de su mascota'; inp.setAttribute('aria-label', 'Enlace o código de la mascota de tu amigo');
+  const inp = document.createElement('input'); inp.type = 'text'; inp.className = 'namefield'; inp.placeholder = 'Enlace o código'; inp.setAttribute('aria-label', 'Enlace o código de la mascota de tu amigo');
   const go = el('button', 'cta sm', 'Invitar');
   go.onclick = () => { SFX.tap(); visitFromCode(inp.value, false); };
   inp.onkeydown = ev => { if (ev.key === 'Enter'){ ev.preventDefault(); go.onclick(); } };
