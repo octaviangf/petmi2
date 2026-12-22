@@ -1,30 +1,47 @@
-/* PETMI · trabajador de servicio: primero la red (las actualizaciones llegan al momento)
-   y, sin conexión, lo guardado. La partida vive en localStorage y no se toca aquí.
+/* PETMI · trabajador de servicio: primero lo guardado (se abre al instante) y las novedades,
+   por detrás. La partida vive en localStorage y no se toca aquí.
    También da los avisos: lee la agenda que el juego deja en IndexedDB y decide si toca uno
    (solo si están activados, como mucho uno al día y nunca de 21:30 a 9:30). Si hay servidor
    de avisos, los manda él (evento push) y este solo los enseña. */
-const CACHE = 'petmi-v75';
+const CACHE = 'petmi-v76';
 const FILES = ['./', './index.html', './manifest.webmanifest', './privacidad.html', './petmi-icon-192.png', './petmi-icon-512.png', './petmi-icon-180.png'];
+const tell = async () => { for (const c of await self.clients.matchAll({ type:'window', includeUncontrolled:true })) c.postMessage({ type:'nueva' }); };
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  /* cache:'reload': siempre lo último del servidor, nunca una copia vieja del navegador */
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache:'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil((async () => {
+    const old = (await caches.keys()).filter(k => k !== CACHE && k.startsWith('petmi-'));
+    await Promise.all(old.map(k => caches.delete(k)));
+    await self.clients.claim(); if (old.length) await tell();
+  })());
 });
+/* Primero lo guardado (se abre al instante, con o sin cobertura) y, por detrás, se mira si hay algo nuevo.
+   Los enlaces de cría o de amigos (…?cria=…) abren el mismo juego: no se guardan uno a uno. */
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
-  /* Los enlaces de cría (…?cria=XXXXXXXXC) no se guardan uno a uno: sin conexión abren el juego guardado. */
-  /* Con mala cobertura (la red ni contesta ni falla) se esperaba sin fin: ahora, si en 4 s no llega,
-     se abre lo guardado y la descarga sigue por detrás para la próxima vez. */
-  const net = fetch(e.request).then(r => { if (!u.search && r.ok){ const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); } return r; });
-  const cached = () => caches.match(e.request, { ignoreSearch: true }).then(m => m || caches.match('./index.html'));
-  e.respondWith(new Promise(res => {
-    let done = false; const give = r => { if (!done && r){ done = true; res(r); } };
-    const t = setTimeout(() => cached().then(m => { if (m) give(m); }), 4000);
-    net.then(r => { clearTimeout(t); give(r); }).catch(() => { clearTimeout(t); cached().then(m => give(m || Response.error())); });
-  }));
-  e.waitUntil(net.catch(() => {}));
+  const page = e.request.mode === 'navigate' && (u.pathname.endsWith('/') || u.pathname.endsWith('/index.html'));
+  const key = page ? './index.html' : u.origin + u.pathname;
+  const look = async (c, had) => {                                     // busca novedades y las guarda para la próxima
+    const r = await fetch(page ? new Request('./index.html', { cache:'no-cache' }) : new Request(key, { cache:'no-cache' }));
+    if (!r.ok || r.redirected) return r;
+    if (!had){ await c.put(key, r.clone()); return r; }
+    const tag = r.headers.get('etag'); if (tag && tag === had.headers.get('etag')) return r;
+    const [a, b] = await Promise.all([r.clone().arrayBuffer(), had.arrayBuffer()]);
+    const A = new Uint8Array(a), B = new Uint8Array(b); let same = A.length === B.length; for (let i = 0; same && i < A.length; i++) same = A[i] === B[i];
+    if (!same || tag) await c.put(key, r.clone());
+    if (!same && page) await tell();
+    return r;
+  };
+  const done = (async () => {
+    const c = await caches.open(CACHE), hit = await c.match(key);
+    if (hit) return { res: hit.clone(), bg: look(c, hit).catch(() => {}) };
+    return { res: await look(c, null).catch(async () => (page && await c.match('./')) || Response.error()) };
+  })();
+  e.respondWith(done.then(d => d.res));
+  e.waitUntil(done.then(d => d.bg).catch(() => {}));
 });
 
 /* --- Avisos --------------------------------------------------------------------------------- */
