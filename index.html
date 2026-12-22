@@ -8929,7 +8929,7 @@ function avisosAgenda(now){
    En iPhone una web instalada no puede despertarse sola: los avisos le llegan desde un pequeño
    servidor gratuito (Cloudflare Workers) que guarda la agenda de cada móvil y, si toca, le
    manda uno. Con PUSH_URL vacío, todo sigue como antes (el móvil se despierta solo, en Android). */
-const PUSH_URL = '';                                         // p. ej. https://petmi-avisos.tu-cuenta.workers.dev
+const PUSH_URL = 'https://petmi-avisos.svw5gr7v4t.workers.dev';   // servidor de avisos (Cloudflare Workers, gratis)
 const VAPID_PUBLIC = 'BN3PSY-bBx8EB1_Uf4miAJUaHH3k8F59_siwO7NvkJiRxz64MytAlh3hehplAtQ16kN5C9ehcq_7EsWMQhcUnZ4';
 const pushReady = () => { try { return !!PUSH_URL && 'PushManager' in window && 'serviceWorker' in navigator; } catch(e){ return false; } };
 const pushOn = () => !!(pushReady() && state.settings.pushOn);
