@@ -3,7 +3,7 @@
    También da los avisos: lee la agenda que el juego deja en IndexedDB y decide si toca uno
    (solo si están activados, como mucho uno al día y nunca de 21:30 a 9:30). Si hay servidor
    de avisos, los manda él (evento push) y este solo los enseña. */
-const CACHE = 'petmi-v73';
+const CACHE = 'petmi-v74';
 const FILES = ['./', './index.html', './manifest.webmanifest', './privacidad.html', './petmi-icon-192.png', './petmi-icon-512.png', './petmi-icon-180.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

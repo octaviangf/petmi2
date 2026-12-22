@@ -1454,8 +1454,8 @@ small.hint, span.hint{ margin:0; }
 /* Acabado: movimiento, orden y tacto */
 #sheet.out:not(.on){ display:flex; pointer-events:none; animation:sheetout .19s ease-in forwards; }
 @keyframes sheetout{ to{ transform:translateY(22px); opacity:0; } }
-#sheetBody.fwd{ animation:sfwd .24s cubic-bezier(.2,.8,.3,1); }
-#sheetBody.back{ animation:sback .24s cubic-bezier(.2,.8,.3,1); }
+#sheetBody.go-fwd{ animation:sfwd .24s cubic-bezier(.2,.8,.3,1); }
+#sheetBody.go-back{ animation:sback .24s cubic-bezier(.2,.8,.3,1); }
 @keyframes sfwd{ from{ transform:translateX(26px); opacity:0; } }
 @keyframes sback{ from{ transform:translateX(-26px); opacity:0; } }
 #sheetBody{ overscroll-behavior:contain; -webkit-mask-image:linear-gradient(transparent 0, #000 10px); mask-image:linear-gradient(transparent 0, #000 10px); padding-top:8px; }
@@ -1469,12 +1469,23 @@ small.hint, span.hint{ margin:0; }
 .petacts .cta:not(.isfav):last-child .icn{ filter:grayscale(1); opacity:.55; }
 .mtile .gsub.hot{ color:#2E9D6B; }
 .card.empty .cta{ margin-top:4px; }
-@media (prefers-reduced-motion:reduce){ #sheetBody.fwd, #sheetBody.back, #sheet.out:not(.on){ animation:none; } #sheet.out:not(.on){ display:none; } }
-body.calm #sheetBody.fwd, body.calm #sheetBody.back{ animation:none; } body.calm #sheet.out:not(.on){ display:none; }
+@media (prefers-reduced-motion:reduce){ #sheetBody.go-fwd, #sheetBody.go-back, #sheet.out:not(.on){ animation:none; } #sheet.out:not(.on){ display:none; } }
+body.calm #sheetBody.go-fwd, body.calm #sheetBody.go-back{ animation:none; } body.calm #sheet.out:not(.on){ display:none; }
 .mtile .gth{ display:grid; place-items:center; background:linear-gradient(160deg,#F5EFFD,#E6DBFA); }
 .mtile .gth > :is(.icn, img, svg){ width:38px; height:38px; }
 .card.empty > .art, .card.empty > canvas, .card.empty > div:first-child{ margin-left:auto; margin-right:auto; width:fit-content; }
 @media (min-width:600px){ .gtiles:has(> .mtile){ grid-template-columns:repeat(4, minmax(0, 1fr)); } }
+
+/* Se lee mejor: contraste de los textos pequeños y líneas sin palabras sueltas */
+.hint, .gcard .ds, .ds, .sub, .acard p{ text-wrap:pretty; }
+.card.hero .hint, .card.empty .hint, .giftfx .hint, .hero .mudline, #toast, .giftfx .gt, .mbub{ text-wrap:balance; }
+.chip.hunger, .chip.bond{ color:#AF2C52; } .chip.energy{ color:#8A5600; } .chip.clean{ color:#1F6A93; } .chip.happy{ color:#1B705A; }
+.gcard .ds b.ok, .mtile .gsub.hot{ color:#1F7A5C; }
+.phlbl, .mlbl{ color:#6B5C88; } #hname small{ color:#8653D1; } .navday.big b{ color:#B8304C; } .navday small{ color:#6B5C88; }
+.hfood b{ background:#D43C6C; }
+.cta.rose{ background:linear-gradient(170deg, #E8557A 0%, #C93A62 100%); }
+.namefield{ min-height:52px; } .m-name .mform .namefield{ flex:none; } .m-name .mform{ gap:12px; }
+#sheetBody > .namefield{ display:block; width:100%; }
 </style>
 </head>
 <body>
@@ -2269,13 +2280,13 @@ function shuffle(a){
 function fmtClock(s){
   s = Math.max(0, Math.ceil(s));
   const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = s % 60;
-  return h ? `${h} h ${String(m).padStart(2, '0')} min` : `${m}:${String(ss).padStart(2, '0')}`;
+  return h ? (m ? `${h} h ${m} min` : `${h} h`) : `${m}:${String(ss).padStart(2, '0')}`;
 }
 function eggLeft(egg){ return egg ? Math.max(0, egg.incubationSecondsTotal - egg.incubationSecondsElapsed - egg.secondsAccelerated) : 0; }
 function fmtTime(s){
   s = Math.max(0, Math.ceil(s));
   const h = Math.floor(s/3600), m = Math.floor(s%3600/60), ss = s%60;
-  return h ? `${h} h ${m} min` : (m ? `${m} min ${ss} s` : `${ss} s`);
+  return h ? (m ? `${h} h ${m} min` : `${h} h`) : m ? (ss ? `${m} min ${ss} s` : `${m} min`) : `${ss} s`;
 }
 /* ============================================================================
    BLOQUE A2 — GENOMA
@@ -3869,7 +3880,7 @@ const FACE_OF = {
   guino:       { eyes:'wink',  mouth:'u' },
   risa:        { eyes:'up',    mouth:'D', blush:true },
   sonrojo:     { eyes:'open',  mouth:'u', blush:true },
-  puchero:     { eyes:'open',  mouth:'n', brows:'angry', blush:true },
+  puchero:     { eyes:'open',  mouth:'n', brows:'sad', blush:true },
   peek:        { eyes:'peek',  mouth:'flat' },
   mareo:       { eyes:'spiral', mouth:'flat' },
   acurrucada:  { eyes:'down',  mouth:'u', hearts:true },
@@ -5848,7 +5859,7 @@ const Medal = {
   q: [], busy: false,
   show(a){ this.q.push(a); if (!this.busy) this.next(); },
   next(){
-    if (this.q.length && overlayOn()){ this.busy = true; setTimeout(() => this.next(), 500); return; }   // espera a que acabe la escena
+    if (this.q.length && (overlayOn() || sheetModal)){ this.busy = true; setTimeout(() => this.next(), 500); return; }   // espera a que acabe la escena
     const a = this.q.shift(); if (!a){ this.busy = false; return; }
     this.busy = true;
     const calm = !!(state.settings && state.settings.reducedMotion);
@@ -6766,7 +6777,7 @@ function gcard(o){
 
 let toastTimer = 0;
 let tutToasts = [];
-let splashToasts = [];
+let splashToasts = [], toastWait = [], toastWaitT = 0, toastFree = 0;
 function toast(msg){
   /* En la portada tapaban «Toca para ver a…»: salen al entrar en casa, de uno en uno. */
   try { if (!splashDone && !$('splash').classList.contains('gone')){ if (splashToasts.length < 3 && !splashToasts.includes(msg)) splashToasts.push(msg); return; } } catch(e){}
@@ -6775,6 +6786,10 @@ function toast(msg){
   if (typeof document !== 'undefined' && document.getElementById && document.getElementById('sectionTip')){ if (tutToasts.length < 4) tutToasts.push(msg); return; }   // mientras te explica algo, los avisos esperan
   /* En plena partida, un logro o el tiempo tapaban el marcador: esperan a que acabe. */
   if (typeof Game !== 'undefined' && Game.active && !Game.ended && typeof Arena !== 'undefined' && Arena.on){ if (tutToasts.length < 4) tutToasts.push(msg); return; }
+  /* Durante una escena (una postal, criar, poner nombre…) tapaban botones: esperan a que termine. */
+  if (document.body && overlayOn()){ if (toastWait.length < 4 && !toastWait.includes(msg)) toastWait.push(msg);
+    if (!toastWaitT) toastWaitT = setInterval(() => { if (overlayOn() || performance.now() < toastFree) return; const m = toastWait.shift(); if (m) toast(m); if (!toastWait.length){ clearInterval(toastWaitT); toastWaitT = 0; } }, 400); return; }
+  toastFree = performance.now() + 3000;
   const t = $('toast');
   t.textContent = msg; t.classList.add('on');
   const inSheet = typeof sheetIsOpen === 'function' && sheetIsOpen();
@@ -6899,7 +6914,7 @@ function openSheet(title, build, push, live, opts){
   syncBar();
 }
 /* Al entrar en una pantalla el contenido llega por la derecha; al volver, por la izquierda. */
-function sheetMove(dir){ const b = $('sheetBody'); if (!b || !b.classList) return; b.classList.remove('fwd', 'back'); void b.offsetWidth; b.classList.add(dir); }
+function sheetMove(dir){ const b = $('sheetBody'); if (!b || !b.classList) return; b.classList.remove('go-fwd', 'go-back'); void b.offsetWidth; b.classList.add('go-' + dir); }
 let sheetOutT = 0;
 function sheetOut(){ const s = $('sheet'); if (!s.classList.contains('on')) return; s.classList.add('out'); clearTimeout(sheetOutT); sheetOutT = setTimeout(() => s.classList.remove('out'), 190); setTimeout(syncBar, 0); }
 /* La barra de estado del móvil toma el color de lo que hay debajo (la pared de la habitación, el cielo, el menú o el juego). */
@@ -7683,7 +7698,7 @@ function screenPet(pet, tab){
     const data = el('div', 'card');
     data.innerHTML = `
       <div class="statrow"><span>Edad</span><strong>${plural(Math.floor(ageYearsOf(pet)), 'año', 'años')}</strong></div>
-      ${pet.stage !== 'relocated' ? `<div class="statrow"><span>Crecer</span><strong>${expFullToday(pet) ? `Ya ha crecido bastante: más a las ${tandaHour()}:00` : `Puede crecer ${Math.floor(growRoom(pet))} EXP ahora`}</strong></div>` : ''}
+      ${pet.stage !== 'relocated' ? `<div class="statrow"><span>Crecer</span><strong>${expFullToday(pet) ? `Ya ha crecido bastante: más a las ${tandaHour()}:00` : `Hoy aún crece ${Math.floor(growRoom(pet))} exp`}</strong></div>` : ''}
       <div class="statrow" style="flex-direction:column;align-items:stretch;gap:8px">
         <div class="row" style="justify-content:space-between"><span>Nivel</span><strong>${lvl}${lvl >= LEVEL_CAP ? ' · máximo' : ''}</strong></div>
         ${meter(toNext)}</div>
@@ -7782,6 +7797,7 @@ function screenBreed(A){
     if (full){
       body.appendChild(el('div', 'card hero', `<div class="nm">El nido está lleno</div>
         <p class="hint">Caben ${MAX_STORED_EGGS} huevos en espera y uno incubando. Deja que nazca alguno antes de poner otro.</p>`));
+      { const b = el('button', 'cta block', icon('egg') + 'Ver el nido'); b.style.marginTop = 'var(--s3)'; b.onclick = () => { SFX.tap(); screenNest(); }; body.appendChild(b); }
       return;
     }
     body.appendChild(el('p','hint',`La cría toma la Estirpe de una y la Silueta de la otra, y el color sale a medio camino en la rueda. El huevo tarda 8 h.`));
@@ -8529,7 +8545,7 @@ function screenShop(){
       if (anchor === 'gold') body.appendChild(el('p', 'hint', 'No se venden: cada uno se gana con la medalla de oro de un minijuego. Puedes probártelos.'));
       if (anchor === 'nav') body.appendChild(el('p', 'hint', 'No se venden: salen bajo el árbol de Navidad, del 20 de diciembre a Reyes. Puedes probártelos.'));
       if (anchor === 'album') body.appendChild(el('p', 'hint', `Uno cada 5 especies del álbum (llevas ${albumCount()} de ${SPECIES_N}). Puedes probártelos.`));
-      if (anchor === 'back') body.appendChild(el('p', 'hint', 'Nuevo: alas, capa y mochila, por detrás.'));
+      if (anchor === 'back') body.appendChild(el('p', 'hint', 'Alas, capas y mochilas: van por detrás.'));
       const g = el('div','grid2');
       for (const c0 of list){
         /* Con colores: la casilla enseña el color elegido con los puntitos. */
@@ -8717,7 +8733,7 @@ function importSave(text, isUndo){
   return true;
 }
 function screenImport(){
-  openSheet('Recuperar una copia', body => {
+  openSheet('Recuperar copia', body => {
     body.appendChild(el('p', 'hint', 'Elige el archivo de la copia, o pega aquí el código que copiaste.'));
     const f = document.createElement('input'); f.type = 'file'; f.accept = '.json,application/json,text/plain'; f.style.display = 'none';
     f.onchange = async () => { const file = f.files && f.files[0]; if (!file) return; try { importSave(await file.text()); } catch(e){ toast('No se pudo leer el archivo.'); } };
@@ -13248,7 +13264,7 @@ function screenTricks(pet){
     head.appendChild(el('div', 'pinfo', `<b>${pet.name}</b><span>Sabe ${known} de ${TRICKS.length} trucos</span>
       <span class="sub">Cada clase gasta ${GAME_BY_ID.trucos.cost} de energía.${caracterOf(pet) === 'educada' ? ' Es educada: aprende más deprisa.' : ''}</span>`));
     body.appendChild(head);
-    body.appendChild(el('p', 'hint', 'En clase, dale la orden y mira bien: si hace el truco, «¡Muy bien!» enseguida; si hace otra cosa, «Otra vez». Premiar un error le lía.'));
+    body.appendChild(el('p', 'hint', 'En clase, dale la orden y mira bien: si hace el truco, «¡Muy bien!» enseguida; si hace otra cosa, «Otra vez». Premiar un error la lía.'));
     for (const t of TRICKS){
       const open = trickOpen(pet, t), pr = trickProg(pet, t.id), done = pr >= 100;
       const card = el('div', 'card trick' + (done ? ' done' : '') + (open ? '' : ' locked'));
@@ -15066,6 +15082,7 @@ function screenMemories(pet){
   pet = pet || activePet(); if (!pet) return;
   openSheet('Recuerdos', body => {
     const ms = (pet.memories || []).slice().sort((a, b) => b.at - a.at);
+    if (!ms.length){ const c = el('div', 'card empty'); c.appendChild(thumbEl(pet, true)); c.appendChild(el('b', null, 'Aquí vivirán vuestros recuerdos')); c.appendChild(el('p', 'hint', 'Se guardan solos: cuando aprende algo, cuando te dice algo bonito o cuando te trae un regalo.')); body.appendChild(c); return; }
     body.appendChild(el('p', 'hint', ms.length ? `Lo que ${pet.name} recuerda contigo. Se guardan solos y no se pierden nunca.` : `Aún no hay recuerdos. Se guardan solos: cuando aprende algo, cuando te dice algo bonito, cuando te trae un regalo…`));
     for (const m of ms){
       const card = el('div', 'card memo');
@@ -15713,6 +15730,7 @@ const MASTER_GAIN = 3.2;            // +10 dB sobre la mezcla de antes; el limit
 function ensureAudio(){
   if (audioCtx) return audioCtx;
   try {
+    try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch(e){}      // iPhone: respeta el silencio y no corta la música que estés oyendo
     audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     const a = audioCtx;
     const master = a.createGain(); master.gain.value = MASTER_GAIN;
@@ -15976,6 +15994,13 @@ const Music = (() => {
              bass: [48,_,_,_, 55,_,_,_, 43,_,_,_, 55,_,_,_,  45,_,_,_, 41,_,_,_, 43,_,_,_, 48,_,_,_] },
     mimB:  { mel: [79,_,81,79, 76,_,72,_,  74,_,76,_, 79,_,_,_,  81,_,79,76, 74,_,72,74,  72,_,_,_, _,_,_,_],
              bass: [48,_,_,_, 45,_,_,_, 43,_,_,_, 48,_,_,_,  41,_,_,_, 43,_,_,_, 48,_,_,_, _,_,_,_] },
+    /* «Jingle Bells» (J. Pierpont, 1857, dominio público), en la cajita de música. */
+    navA:  { mel: [76,_,76,_, 76,_,_,_,  76,_,76,_, 76,_,_,_,  76,_,79,_, 72,_,_,74,  76,_,_,_, _,_,_,_],
+             bass: [48,_,_,_, 55,_,_,_, 48,_,_,_, 55,_,_,_,  48,_,_,_, 45,_,_,_, 48,_,_,_, 55,_,_,_] },
+    navB:  { mel: [77,_,77,_, 77,_,_,77,  77,_,76,_, 76,_,76,76,  76,_,74,_, 74,_,76,_,  74,_,_,_, 79,_,_,_],
+             bass: [41,_,_,_, 48,_,_,_, 48,_,_,_, 55,_,_,_,  50,_,_,_, 45,_,_,_, 43,_,_,_, 55,_,_,_] },
+    navC:  { mel: [77,_,77,_, 77,_,_,77,  77,_,76,_, 76,_,76,76,  79,_,79,_, 77,_,74,_,  72,_,_,_, _,_,_,_],
+             bass: [41,_,_,_, 48,_,_,_, 48,_,_,_, 55,_,_,_,  43,_,_,_, 43,_,_,_, 48,_,_,_, 48,_,_,_] },
     ritmo: { mel: Array(32).fill(_),
              bass: [48,_,55,_, 48,_,55,_, 45,_,52,_, 43,_,55,_,  48,_,55,_, 48,_,55,_, 41,_,48,_, 43,_,55,_] },
   };
@@ -15985,6 +16010,7 @@ const Music = (() => {
     casa:   { bpm: 92,  vol: .2,  dur: .9,  home: true, form: ['casaA:intro','casaB','casaA:eco','casaC','casaD:arpe','casaB:pad','casaA:alto','casaB','rest'] },
     tarde:  { bpm: 82,  vol: .17, dur: 1.1, home: true, form: ['casaA:intro','casaC:pad','casaB:suave','casaA:eco','casaC','casaB:pad','rest'] },
     noche:  { bpm: 66,  vol: .16, dur: 1.4, home: true, form: ['nanaA:intro','nanaB','nanaA:pad','nanaB:suave','nanaA','rest'] },
+    navidad: { bpm: 100, vol: .19, dur: .9, home: true, form: ['navA:intro','navB','navA:eco','navC','casaA','casaB:eco','navA:arpe','navB:pad','navA:alto','navC:eco','casaC:pad','casaD','rest'] },
     juego:  { bpm: 124, vol: .15, dur: .5, hat: true, tick: true, bounce: true, form: ['jueA','jueB','jueA:eco','jueB:arpe','jueA:alto','jueB'] },
     aire:   { bpm: 132, vol: .14, dur: .42, hat: true, bounce: true, form: ['aireA','aireB','aireA:arpe','aireB:eco'] },
     mesa:   { bpm: 84,  vol: .12, dur: 1.2, form: ['mesaA:intro','mesaB','mesaA:pad','mesaB:eco','rest6'] },
@@ -16122,6 +16148,7 @@ const Music = (() => {
     const sky = typeof skyNow === 'function' ? skyNow() : {};
     if (sky.night || (p && p.asleep)) return 'noche';
     if (sky.dusk) return 'tarde';
+    if (typeof navidadOn === 'function' && navidadOn()) return 'navidad';
     return new Date().getHours() < 12 ? 'manana' : 'casa';
   }
   /* El «aire» de cada sitio: el baño resuena, el cuarto es más suave y con un
@@ -19950,7 +19977,7 @@ const Home = {
             else roomBond(pet, Math.min(d, 10) * 0.02);
             const { ox, oy, G, S } = this.box(pet), sx = (x - ox) / S, sy = (y - oy) / S;
             if (this.foam.length < 28 && G.at(Math.round(sx), Math.round(sy)) && !this.foam.some(f => Math.hypot(f.x - sx, f.y - sy) < 3))
-              this.foam.push({ x: sx, y: sy, r: randInt(2, 4) });
+              { this.foam.push({ x: sx, y: sy, r: randInt(2, 4) }); if (this.foam.length > 5) tutAdvance(2); }      // lavarla también es una caricia
             if (Math.random() < .12) this.fxBubbles(x, y, 1, 3);                      // burbujitas que se escapan del dedo
             if (Math.random() < .06) SFX.clean();
           }
