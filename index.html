@@ -1395,6 +1395,38 @@ html.rm *, html.rm *::before, html.rm *::after{ animation-duration:.001ms !impor
 .stalecard .stalepet{ display:block; margin:0 auto 6px; width:96px; height:96px; image-rendering:pixelated; }
 .stalecard h3{ margin:0 0 6px; font-size:19px; color:var(--ink-deep); }
 .stalecard p{ margin:0 0 16px; font-size:14.5px; line-height:1.4; color:var(--ink-soft); }
+
+/* Amigos: botones «Mándaselo directo a» y buzón */
+.frsend{ margin-top:var(--s3); text-align:center; }
+.frsend .hint{ margin:0 0 6px; }
+.frchips{ display:flex; flex-wrap:wrap; gap:6px; justify-content:center; }
+.frchips .cta{ min-width:0; }
+.frchips .cta.sent{ background:#E6F7EA; color:#2E7D4F; border-color:#9ED9AE; }
+.giftfx .frsend{ background:rgba(255,255,255,.92); border-radius:16px; padding:8px 10px; }
+.inboxitem .cta{ flex:none; }
+.bzline{ display:flex; gap:10px; align-items:center; min-width:0; }
+.bzline > svg, .bzline > .icn{ flex:none; width:22px; height:22px; }
+.frrow b{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.frinvite{ border:2px dashed #FFB3C6; }
+/* Navidad: calendario del árbol */
+.navcal{ display:grid; grid-template-columns:repeat(6, 1fr); gap:6px; }
+.navday{ display:flex; flex-direction:column; align-items:center; gap:1px; padding:6px 2px 5px; border-radius:12px; background:var(--card); border:1.5px solid var(--line); color:var(--ink-faint); min-height:58px; }
+.navday b{ font-size:16px; color:var(--ink-soft); }
+.navday small{ font-size:10px; line-height:1.15; text-align:center; text-transform:capitalize; }
+.navday svg{ width:15px; height:15px; }
+.navday.big{ border-color:#FFB3C6; background:#FFF4F7; }
+.navday.big b{ color:#D9536A; }
+.navday.ready{ border-color:#FFD84D; background:#FFFBE6; color:var(--ink); box-shadow:0 2px 0 rgba(255,200,77,.45); }
+.navday.op{ opacity:.62; }
+.navday.op svg{ color:#2E7D4F; }
+/* Instalar en el móvil */
+.instwhy{ display:flex; gap:10px; align-items:center; }
+.instwhy img{ flex:none; width:40px !important; height:40px !important; border-radius:10px !important; }
+.inststeps{ list-style:none; counter-reset:st; margin:var(--s3) 0 0; padding:0; display:grid; gap:8px; }
+.inststeps li{ counter-increment:st; display:flex; gap:10px; align-items:center; background:var(--card); border:1.5px solid var(--line); border-radius:14px; padding:10px 12px; color:var(--ink); font-size:14px; line-height:1.35; }
+.inststeps li::before{ content:counter(st); flex:none; width:22px; height:22px; border-radius:50%; background:#B79CE8; color:#fff; font-weight:700; font-size:13px; display:grid; place-items:center; }
+.instic{ flex:none; width:30px; height:30px; display:grid; place-items:center; background:#F4F0FB; border-radius:9px; }
+.instwarn{ margin-top:var(--s2); padding:8px 10px; border-radius:12px; background:#FFF4F7; }
 </style>
 </head>
 <body>
@@ -1842,6 +1874,8 @@ const ACHIEVEMENTS = [
   { id:'conjunto',     name:'Conjuntada',       hint:'Ponle un conjunto completo',            coins:60,  test:()=>(state.outfitsWorn || []).length >= 1 },
   { id:'armario',      name:'Fondo de armario', hint:'Ponle 4 conjuntos distintos',           coins:180, prog:()=>[(state.outfitsWorn||[]).length,4], test:()=>(state.outfitsWorn || []).length >= 4 },
   { id:'trueque',      name:'Trato hecho',      hint:'Haz un cambio con una petmi viajera',   coins:50,  test:()=>((state.tally && state.tally.trades) || 0) >= 1 },
+  { id:'buzon1',       name:'Cartero',          hint:'Manda algo a un amigo por su buzón', coins:40, test:()=>((state.tally && state.tally.mandados) || 0) >= 1 },
+  { id:'navidad5',     name:'Espíritu navideño', hint:'Abre 5 regalos del árbol de Navidad', coins:60, test:()=>((state.tally && state.tally.navidad) || 0) >= 5 },
   { id:'visita1',      name:'Casa abierta',     hint:'Recibe la visita de la mascota de un amigo', coins:40, test:()=>((state.tally && state.tally.visitas) || 0) >= 1 },
   { id:'cosecha1',     name:'Mano verde',       hint:'Cosecha algo del huerto',               coins:30,  test:()=>((state.tally && state.tally.cosechas) || 0) >= 1 },
   { id:'temporada',    name:'De temporada',     hint:'Cosecha algo de temporada en el huerto', coins:60,  test:()=>Array.isArray(state.tally && state.tally.temporadas) && state.tally.temporadas.length >= 1 },
@@ -1926,6 +1960,10 @@ const COSMETICS = [
   { id:'earmuff',  name:'Orejeras',           anchor:'head', price:90,  set:'nevada', wx:'nieve' },
   { id:'flakes',   name:'Bufanda de copos',   anchor:'neck', price:85,  set:'nevada', wx:'nieve' },
   { id:'rbclip',   name:'Pinza arcoíris',     anchor:'head', price:110, wx:'arcoiris' },
+  /* Regalos de Navidad: salen bajo el árbol (del 20 de diciembre a Reyes). No se venden. */
+  { id:'xmashat',    name:'Gorro navideño',    anchor:'head', nav:'24 de diciembre', set:'navidad' },
+  { id:'xmasscarf',  name:'Bufanda navideña',  anchor:'neck', nav:'25 de diciembre', set:'navidad' },
+  { id:'reyescrown', name:'Corona de Reyes',   anchor:'head', nav:'6 de enero' },
 ];
 const GOLD_COS = Object.fromEntries(COSMETICS.filter(c => c.gold).map(c => [c.gold, c.id]));
 const COSMETIC_BY_ID = Object.fromEntries(COSMETICS.map(c => [c.id, c]));
@@ -1941,6 +1979,7 @@ const OUTFITS = [
   { id:'explora',  name:'Exploradora', pieces:['safari', 'kerch', 'pack'],  cols:['#D9B77A', '#FF6B7F', '#7FD08A'] },
   { id:'lluvia',   name:'Día de lluvia', pieces:['rainhat', 'umbrella'],    cols:['#FFD84D', '#79C8EC', '#FFFFFF'] },
   { id:'nevada',   name:'Día de nieve',  pieces:['earmuff', 'flakes'],      cols:['#FFFFFF', '#9FC2F0', '#FFB3C6'] },
+  { id:'navidad',  name:'Navidad',       pieces:['xmashat', 'xmasscarf'],   cols:['#FF5C7A', '#5FBF77', '#FFFFFF'] },
 ];
 const OUTFIT_BY_ID = Object.fromEntries(OUTFITS.map(o => [o.id, o]));
 const outfitOf = cos => { if (!cos) return null; for (const o of OUTFITS) if (o.pieces.every(id => COS_SLOTS.some(k => cos[k] === id))) return o; return null; };
@@ -2813,7 +2852,7 @@ function repairState(s){
   const LAZY = { album:'object', bests:'object', navSeen:'object', bichos:'object', arcadePaid:'object', reto:'object', huerto:'object', mesa:'object', tipsSeen:'object',
     gardenJoyAt:'object', postalPay:'object', stageCelebs:'array', outfitsWorn:'array', greetHist:'array', giftCodes:'array', canciones:'array',
     tut:'number', guia:'number', firstSeenAt:'number', lastExportAt:'number',
-    visita:'object?', visitPostal:'object?', goldCeleb:'object?', wxCache:'object?', trader:'object?', offer:'object?', snowman:'object?', pendingLink:'object?' };
+    visita:'object?', visitPostal:'object?', goldCeleb:'object?', wxCache:'object?', trader:'object?', offer:'object?', snowman:'object?', pendingLink:'object?', friends:'array', inbox:'array', navidad:'object' };
   for (const [k, want] of Object.entries(LAZY)){ if (!(k in s)) continue; const v = s[k], b = v === null ? 'null' : Array.isArray(v) ? 'array' : typeof v;
     if (want === 'number' ? !(b === 'number' && isFinite(v)) : want === 'object?' ? !(b === 'object' || b === 'null') : b !== want) delete s[k]; }
   for (const k of ['firstDay', 'expOpenDay', 'dailyEggDay', 'zumoDay', 'wxToldDay', 'walkEggDay', 'visitPostalDay', 'visitGiftDay', 'musicDay', 'giftDay', 'friendBreedDay'])
@@ -5182,6 +5221,9 @@ const COSMETIC_ART = {
               cols:{ o:'#3F8FB8', b:'#79C8EC', w:'#FFFFFF', h:'#8E86A8' }, back:'umbrella' },
   earmuff:  { rows:['....ooooooooo....', '..oo.........oo..', '.o.............o.', 'oPPo.........oPPo', 'PwPP.........PwPP', 'PPPP.........PPPP', '.PP...........PP.'], cols:{ o:'#8263D1', P:'#FFB3C6', w:'#FFFFFF' }, center:true },
   flakes:   { rows:['ooooooooooo', 'oawaawaawao', 'ooooooawooo', '......oao..', '......ooo..'], cols:{ o:'#5A7FC9', a:'#9FC2F0', w:'#FFFFFF' } },
+  xmashat:    { rows:['.......wW', '......rrw', '.....rRr.', '....rrRr.', '...rrRrr.', '..rrRrrrr', 'wwwwwwwww', 'WwWwWwWwW'], cols:{ r:'#E8435F', R:'#FF7A90', w:'#FFFFFF', W:'#E4DDF2' } },
+  xmasscarf:  { rows:['ooooooooooo', 'orgrgrgrgro', 'ooooooggooo', '......oro..', '......ogo..', '......ooo..'], cols:{ o:'#B23A4E', r:'#FF5C7A', g:'#5FBF77' } },
+  reyescrown: { rows:['r....b....r', 'y...yyy...y', 'yy.yyyyy.yy', 'yyyyyyyyyyy', 'yGyRyByRyGy', 'ooooooooooo'], cols:{ y:'#FFD84D', o:'#D99A1C', r:'#FF5C8A', R:'#FF5C7A', G:'#7FD08A', B:'#79C8EC', b:'#79C8EC' } },
   rbclip:   { rows:['..rrrrr..', '.ryyyyyr.', 'rygggggyr', 'ryg...gyr', 'wwb...bww'], cols:{ r:'#FF7A98', y:'#FFE680', g:'#7FD08A', b:'#79C8EC', w:'#FFFFFF' } },
   pack:   { rows:['..oooo..', '.oo..oo.', 'oooooooo', 'oyyyyyyo', 'oyooooyo', 'oyowwoyo', 'oyooooyo', 'oyyyyyyo', 'oooooooo'], cols:{ o:'#C97A1F', y:'#FFC24D', w:'#FFFFFF' }, back:'pack' },
 };
@@ -5888,7 +5930,9 @@ const GiftEnvelope = {
         sh.onclick = e => { e.stopPropagation(); SFX.tap(); navigator.share({ title: 'PETMI', text: isEgg ? pet.text : giftText(pet) }).catch(() => {}); }; row.appendChild(sh); }
       const ok = el('button', 'cta gold', 'Listo'); ok.id = 'giftOk';
       ok.onclick = e => { e.stopPropagation(); SFX.tap(); this.hide(); };
-      row.appendChild(ok); info.appendChild(row); info.classList.add('on');
+      row.appendChild(ok); info.appendChild(row);
+      { const fc = friendChipsEl('regalo', isEgg ? pet.text : giftText(pet)); if (fc) info.appendChild(fc); }
+      info.classList.add('on');
       if (!isEgg) addMemory(pet, 'regale', 'Me regalaste a un amigo (y me quedé contigo)');
     }, 3700);
   },
@@ -6338,8 +6382,9 @@ function retoShareText(){
 }
 function shareReto(){
   const t = retoShareText(); if (!t){ toast('Juega el reto de hoy y luego compártelo.'); return; }
-  try { if (navigator.share){ navigator.share({ title:'PETMI · Reto de hoy', text:t }).catch(() => {}); return; } } catch(e){}
-  copyText(t).then(ok => toast(ok ? 'Resultado copiado: pégalo donde quieras.' : 'No se ha podido copiar.'));
+  friendPicker({ k:'reto', v:t, title:'Mandar el reto', other: () => {
+    try { if (navigator.share){ navigator.share({ title:'PETMI · Reto de hoy', text:t }).catch(() => {}); return; } } catch(e){}
+    copyText(t).then(ok => toast(ok ? 'Resultado copiado: pégalo donde quieras.' : 'No se ha podido copiar.')); } });
 }
 function retoPending(){ try { const p = activePet(); return !retoHoy().done && !!p && !p.asleep && p.stats.energy >= ENERGY_PER_ARCADE; } catch(e){ return false; } }
 
@@ -7732,6 +7777,9 @@ function screenBreed(A){
     }
     body.appendChild(fc);
     body.appendChild(el('p', 'hint', `El código de ${A.name}: <b style="user-select:text;-webkit-user-select:text">${petCode(A)}</b>. Pásaselo a tu amigo para que críe con ella.`));
+    if (friendsReady() && friendsList().length){ const fb = el('button', 'cta ghost block', icon('gift') + `Mandar a ${A.name} a un amigo para criar`); fb.id = 'criaSend';
+      fb.onclick = () => { SFX.tap(); friendPicker({ k:'cria', v: petCode(A), title:'Criar con un amigo', other: () => copyText(petCode(A)).then(ok => toast(ok ? 'Código copiado.' : 'No se ha podido copiar.')) }); };
+      body.appendChild(fb); }
   });
 }
 
@@ -8326,8 +8374,8 @@ function screenShop(){
     const tried = Object.keys(tryOn).filter(k => tryOn[k] && tryOn[k] !== pet.cosmetics[k]).map(k => COSMETIC_BY_ID[tryOn[k]]);
     /* lo que hoy no se vende (color de otra estación o del tiempo) se puede probar, no comprar */
     const sellsNow = c => (!VARIANT[c.id] || palAvailable(VARIANT[c.id].pal)) && wxAvailable(c.wx);
-    const notNow = tried.filter(c => !owns(c.id) && !c.gold && !c.album && !sellsNow(c));
-    const toBuy = tried.filter(c => !owns(c.id) && !c.gold && !c.album && sellsNow(c)), cost = toBuy.reduce((a, c) => a + c.price, 0);
+    const notNow = tried.filter(c => !owns(c.id) && !c.gold && !c.album && !c.nav && !sellsNow(c));
+    const toBuy = tried.filter(c => !owns(c.id) && !c.gold && !c.album && !c.nav && sellsNow(c)), cost = toBuy.reduce((a, c) => a + c.price, 0);
     const wear = (ids) => {                                   // ponérselo de verdad
       for (const id of ids){ const c = COSMETIC_BY_ID[id]; if (c && owns(id)) pet.cosmetics[c.anchor] = id; }
       SFX.toggle(); noteOutfit(pet);
@@ -8347,7 +8395,7 @@ function screenShop(){
         ${fit ? `<span class="chip fit">${icon('star')}Conjunto ${fit.name}</span>` : ''}`;
       if (tried.length){
         const row = el('div', 'row'); row.style.cssText = 'gap:6px;flex-wrap:wrap';
-        const lockedGold = tried.filter(c => (c.gold || c.album) && !owns(c.id));
+        const lockedGold = tried.filter(c => (c.gold || c.album || c.nav) && !owns(c.id));
         if (toBuy.length){
           const b = el('button', 'cta gold sm', `Comprar y poner ${coinTag(cost)}`); b.disabled = state.coins < cost;
           b.onclick = () => spend(cost, () => { for (const c of toBuy) inv.cosmetics.push(c.id); wear(tried.filter(c => owns(c.id)).map(c => c.id)); tryOn = {}; });
@@ -8357,7 +8405,7 @@ function screenShop(){
         }
         const x = el('button', 'cta ghost sm', 'Quitar prueba'); x.onclick = () => { SFX.tap(); tryOn = {}; sheetRefresh(); }; row.appendChild(x);
         info.appendChild(row);
-        if (lockedGold.length) info.appendChild(el('span', 'sub', lockedGold.map(c => c.album ? `${c.name}: con ${c.album} especies en el álbum.` : `${c.name}: con el oro de ${GAME_BY_ID[c.gold].name}.`).join(' ')));
+        if (lockedGold.length) info.appendChild(el('span', 'sub', lockedGold.map(c => c.nav ? `${c.name}: un regalo de Navidad (sale bajo el árbol el ${c.nav}).` : c.album ? `${c.name}: con ${c.album} especies en el álbum.` : `${c.name}: con el oro de ${GAME_BY_ID[c.gold].name}.`).join(' ')));
         if (notNow.length) info.appendChild(el('span', 'sub', notNow.map(c => `${c.name}: ${c.wx ? wxWhen(c.wx).charAt(0).toLowerCase() + wxWhen(c.wx).slice(1) : palWhen(VARIANT[c.id].pal).charAt(0).toLowerCase() + palWhen(VARIANT[c.id].pal).slice(1)}.`).join(' ')));
       } else {
         const gold = COSMETICS.filter(c => c.gold);
@@ -8373,7 +8421,7 @@ function screenShop(){
       for (const [k, label] of [['all', 'Todo'], ['sets', 'Conjuntos'], ['head', 'Cabeza'], ['neck', 'Cuello'], ['face', 'Cara'], ['back', 'Espalda'], ['prem', 'Premios'], ['mine', 'Lo mío']]){
         const b = el('button', 'fchip' + (ropaFilter === k ? ' on' : ''), label); b.onclick = () => { ropaFilter = k; SFX.tap(); sheetRefresh(); }; fl.appendChild(b); }
       body.appendChild(fl); }
-    const showSec = k => ropaFilter === 'all' || ropaFilter === 'mine' || ropaFilter === k || (ropaFilter === 'prem' && (k === 'gold' || k === 'album'));
+    const showSec = k => ropaFilter === 'all' || ropaFilter === 'mine' || ropaFilter === k || (ropaFilter === 'prem' && (k === 'gold' || k === 'album' || k === 'nav'));
     /* Conjuntos */
     if (ropaFilter === 'all' || ropaFilter === 'sets'){
     body.appendChild(section('Conjuntos', 'star'));
@@ -8392,29 +8440,30 @@ function screenShop(){
         if (on){ b = el('button', 'cta ghost sm block', 'Puesto'); b.disabled = true; }
         else if (!miss.length){ b = el('button', 'cta sm block', 'Ponérmelo'); b.onclick = () => { tryOn = {}; wear(o.pieces); sheetRefresh(); }; }
         else { b = el('button', 'cta ghost sm block', trying ? 'Probándolo' : 'Probar'); b.onclick = () => { SFX.tap(); tryOn = {}; for (const c of pcs) tryOn[c.anchor] = c.id; sheetRefresh(); };
-          tile.appendChild(el('div', 'sub', `Falta: ${coinTag(price)}`)); }
+          tile.appendChild(el('div', 'sub', miss.some(c => c.nav) ? 'Bajo el árbol de Navidad' : `Falta: ${coinTag(price)}`)); }
         tile.appendChild(b);
         g.appendChild(tile);
       }
       body.appendChild(g); }
     }
-    for (const [anchor, title, ic] of [['head','Cabeza','shirt'],['neck','Cuello','shirt'],['face','Cara','shirt'],['back','Espalda','shirt'],['gold','Premios de oro','medal3'],['album','Premios del álbum','book']]){
+    for (const [anchor, title, ic] of [['head','Cabeza','shirt'],['neck','Cuello','shirt'],['face','Cara','shirt'],['back','Espalda','shirt'],['gold','Premios de oro','medal3'],['album','Premios del álbum','book'],['nav','Regalos de Navidad','gift']]){
       if (!showSec(anchor)) continue;
-      const list = COSMETICS.filter(c => !c.v && (anchor === 'gold' ? !!c.gold : anchor === 'album' ? !!c.album : c.anchor === anchor && !c.gold && !c.album))
+      const list = COSMETICS.filter(c => !c.v && (anchor === 'nav' ? !!c.nav : anchor === 'gold' ? !!c.gold : anchor === 'album' ? !!c.album : c.anchor === anchor && !c.gold && !c.album && !c.nav))
         .filter(c => ropaFilter !== 'mine' || owns(c.id) || PALETTES.some(p => owns(vid(c.id, p.id))));
       if (!list.length) continue;
       body.appendChild(section(title, ic));
       if (anchor === 'gold') body.appendChild(el('p', 'hint', 'No se venden: cada uno se gana con la medalla de oro de un minijuego. Puedes probártelos.'));
+      if (anchor === 'nav') body.appendChild(el('p', 'hint', 'No se venden: salen bajo el árbol de Navidad, del 20 de diciembre a Reyes. Puedes probártelos.'));
       if (anchor === 'album') body.appendChild(el('p', 'hint', `Uno cada 5 especies del álbum (llevas ${albumCount()} de ${SPECIES_N}). Puedes probártelos.`));
       if (anchor === 'back') body.appendChild(el('p', 'hint', 'Nuevo: alas, capa y mochila, por detrás.'));
       const g = el('div','grid2');
       for (const c0 of list){
         /* Con colores: la casilla enseña el color elegido con los puntitos. */
-        const hasSw = !c0.gold && !c0.album && !c0.wx, curP = hasSw ? (shopSw[c0.id] || '') : '';
+        const hasSw = !c0.gold && !c0.album && !c0.wx && !c0.nav, curP = hasSw ? (shopSw[c0.id] || '') : '';
         const c = curP ? COSMETIC_BY_ID[vid(c0.id, curP)] : c0;
         const avail = (!curP || palAvailable(curP)) && wxAvailable(c0.wx);
         const owned = owns(c.id), worn = pet.cosmetics[c.anchor] === c.id, trying = tryOn[c.anchor] === c.id && !worn;
-        const tile = el('div','tile' + (worn ? ' on' : trying ? ' try' : '') + ((c.gold || c.album) && !owned ? ' glock' : (c.gold || c.album) ? ' gold' : ''));
+        const tile = el('div','tile' + (worn ? ' on' : trying ? ' try' : '') + ((c.gold || c.album || c.nav) && !owned ? ' glock' : (c.gold || c.album || c.nav) ? ' gold' : ''));
         const gl = el('div', 'glyph'); gl.appendChild(cosGlyph(c)); tile.appendChild(gl);
         gl.onclick = () => { SFX.tap(); if (tryOn[c.anchor] === c.id) delete tryOn[c.anchor]; else tryOn[c.anchor] = c.id; sheetRefresh(); };
         tile.appendChild(el('div','nm', c.name));
@@ -8431,6 +8480,9 @@ function screenShop(){
         } else if (!owned && !avail){
           b = el('button', 'cta ghost sm block naw', `${icon('lock')}${SEASONS[PAL_BY_ID[curP].season].name}`); b.disabled = true;
           b.title = palWhen(curP);
+        } else if (c.nav && !owned){
+          b = el('button', 'cta ghost sm block', `${icon('gift')}${c.nav.replace(' de diciembre', ' dic').replace(' de enero', ' ene')}`);
+          b.onclick = () => { SFX.tap(); if (navidadOn()) screenNavidad(); else toast(`Sale bajo el árbol de Navidad, el ${c.nav}.`); };
         } else if (c.album && !owned){
           b = el('button', 'cta ghost sm block', `${icon('book')}${c.album} especies`);
           b.onclick = () => { SFX.tap(); screenAlbum(); };
@@ -8734,6 +8786,7 @@ function screenSettings(){
       if (st === 'ready'){ const b = el('button', 'cta block', icon('home') + 'Instalar PETMI'); b.style.marginTop = 'var(--s2)';
         b.onclick = async () => { SFX.tap(); try { installEvt.prompt(); const r = await installEvt.userChoice; if (r && r.outcome === 'accepted') toast('¡Instalada!'); } catch(e){} installEvt = null; sheetRefresh && sheetRefresh(); };
         c2.appendChild(b); }
+      if (st !== 'installed' && st !== 'ready'){ const g2 = el('button', 'cta ghost sm block', icon('home') + 'Cómo ponerla en el móvil'); g2.style.marginTop = 'var(--s2)'; g2.onclick = () => { SFX.tap(); screenInstall(false); }; c2.appendChild(g2); }
       body.appendChild(c2); }
 
     /* Avisos: apagados hasta que los activas; cada tipo se puede quitar. */
@@ -8807,7 +8860,7 @@ function screenSettings(){
     body.appendChild(section('Sobre PETMI', 'bond'));
     const ab = el('div', 'card about');
     ab.innerHTML = `<p class="hint" style="margin:0"><b>PETMI ${APP_VERSION}</b> · tu mascota pixel.</p>
-      <p class="hint" style="margin:8px 0 0">Sin anuncios, sin compras, sin cuentas y sin recoger ningún dato: tu partida vive solo en este aparato. Si activas el tiempo de tu ciudad, se pregunta a Open-Meteo con tu zona aproximada, y nada más.</p>
+      <p class="hint" style="margin:8px 0 0">Sin anuncios, sin compras, sin cuentas y sin recoger ningún dato: tu partida vive solo en este aparato. Si activas el tiempo de tu ciudad, se pregunta a Open-Meteo con tu zona aproximada, y nada más. Los avisos y el buzón de Amigos pasan por un pequeño servidor que solo guarda lo justo para entregarlos (cuándo avisar, lo que te mandan) y lo borra solo.</p>
       <p class="hint" style="margin:8px 0 0">Dibujos, música y sonidos hechos para PETMI: el juego los crea él mismo.</p>`;
     const pv = el('a', 'linkbtn', 'Política de privacidad'); pv.href = 'privacidad.html'; pv.target = '_blank'; pv.rel = 'noopener';
     ab.appendChild(pv); body.appendChild(ab);
@@ -8846,7 +8899,9 @@ try {
 /* Orden = importancia: si el mismo día tocan dos, sale el de más arriba. */
 const AVISO_KINDS = [
   { id:'huevo',     name:'El huevo va a abrirse',         on:true },
+  { id:'amigos',    name:'Cosas de tus amigos',           on:true,  sub:'regalos, visitas y canciones que te mandan' },
   { id:'cumple',    name:'Cumpleaños y cumplemeses',      on:true },
+  { id:'navidad',   name:'Navidad en casa',               on:true,  sub:'el árbol, Nochebuena, Navidad, Nochevieja y Reyes' },
   { id:'crecer',    name:'Ya puede crecer más',           on:true,  sub:'cuando vuelve a tener ganas de crecer' },
   { id:'cuidado',   name:'Necesita algo',                 on:true,  sub:'hambre, baño o ganas de jugar (bebés y jóvenes)' },
   { id:'huerto',    name:'Algo listo en el huerto',       on:true },
@@ -8879,6 +8934,12 @@ function avisosAgenda(now){
     if (best){ const { p, c } = best;
       add('cumple', Math.max(best.at, now), c.years ? `¡Feliz cumpleaños, ${p.name}!` : `¡${p.name} cumple ${plural(c.months, 'mes', 'meses')}!`,
         c.years ? `Hoy cumplo ${plural(c.years, 'año', 'años')} contigo. ¡Te espero con las velas puestas!` : `Hoy hace ${plural(c.months, 'mes', 'meses')} que estoy contigo. Te he guardado un trozo de tarta.`); }
+  if (avisoTipoOn('navidad')){
+    /* Navidad: el día que se pone el árbol y los días grandes, a las 10:00, si ese regalo sigue sin abrir. */
+    const open = navOpened();
+    for (const d of navDays(now + 40 * 86400000).concat(navDays(now))){ const at = d.date.getTime() + 10 * 3600000;
+      if (at < now - 3600000 || at > now + 32 * 86400000 || open.includes(d.key) || ev.some(e => e.k === 'navidad' && e.at === at)) continue;
+      const T = NAV_AVISO[d.md]; if (T) add('navidad', at, T[0], T[1]); } }
   }
   if (avisoTipoOn('crecer')){
     /* Si alguna ya no puede crecer más hoy, avisa cuando vuelva a poder (la siguiente tanda). */
@@ -8950,14 +9011,14 @@ let pushSent = '', pushAt = 0;
 async function pushSync(force, sub, test){
   if (!pushReady() || !state.settings.pushOn) return;
   const ev = avisosOn() && Notification.permission === 'granted' ? avisosAgenda() : [];
-  const sig = JSON.stringify(ev.map(e => [e.k, Math.round(e.at / 600000), e.title, e.body]));   // al cambiar algo de verdad (a 10 minutos)
+  const fr = avisoTipoOn('amigos'), sig = JSON.stringify([fr, ev.map(e => [e.k, Math.round(e.at / 600000), e.title, e.body])]);   // al cambiar algo de verdad (a 10 minutos)
   if (!test && sig === pushSent && Date.now() - pushAt < 6 * 3600000) return;          // nada nuevo que contar
   if (!force && !test && Date.now() - pushAt < 5 * 60000) return;
   try { if (!sub){ const reg = await navigator.serviceWorker.ready; sub = await reg.pushManager.getSubscription(); }
     if (!sub){ state.settings.pushOn = false; return; }
     let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch(e){}
     const r = await fetch(PUSH_URL.replace(/\/$/, '') + '/sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
-      body: JSON.stringify({ id: devId(), on: avisosOn(), sub: sub.toJSON(), tz, off: new Date().getTimezoneOffset(), events: ev, test: !!test }) });
+      body: JSON.stringify({ id: devId(), on: avisosOn(), sub: sub.toJSON(), tz, off: new Date().getTimezoneOffset(), events: ev, fr, test: !!test }) });
     if (r.ok){ pushSent = sig; pushAt = Date.now(); }
   } catch(e){}
 }
@@ -8966,6 +9027,322 @@ async function pushOff(){
   try { await fetch(PUSH_URL.replace(/\/$/, '') + '/sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: devId(), on: false }) }); } catch(e){}
   try { const reg = await navigator.serviceWorker.ready; const sub = await reg.pushManager.getSubscription(); if (sub) await sub.unsubscribe(); } catch(e){}
   state.settings.pushOn = false; save();
+}
+/* --- Amigos y buzón ------------------------------------------------------------------------------
+   Añades a un amigo una vez (con su invitación) y desde entonces le mandas regalos, visitas,
+   canciones, crías y saludos directamente, sin copiar códigos: le llegan a su buzón de PETMI y, si
+   tiene los avisos, un aviso. Tu buzón es una dirección corta que se saca de tu número secreto
+   (el número no sale nunca del móvil). Hace falta internet; sin él siguen los enlaces de siempre. */
+const BZ_URL = () => PUSH_URL.replace(/\/$/, '');
+let myBzCache = null;
+async function myBz(){
+  if (myBzCache) return myBzCache;
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('petmi-buzon:' + devId()));
+  let s = ''; for (const b of new Uint8Array(d)) s += String.fromCharCode(b);
+  return myBzCache = btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '').slice(0, 16);
+}
+const okBzId = b => typeof b === 'string' && /^[A-Za-z0-9_-]{16}$/.test(b);
+const friendsReady = () => !!PUSH_URL && typeof fetch === 'function' && !!(window.crypto && crypto.subtle);
+function friendsList(){ if (!Array.isArray(state.friends)) state.friends = [];
+  state.friends = state.friends.filter(f => f && okBzId(f.bz) && typeof f.n === 'string'); return state.friends; }
+function inboxList(){ if (!Array.isArray(state.inbox)) state.inbox = [];
+  state.inbox = state.inbox.filter(m => m && typeof m.k === 'string' && typeof m.v === 'string' && typeof m.n === 'string'); return state.inbox; }
+function addFriend(bz, n){
+  if (!okBzId(bz) || bz === myBzCache) return null;
+  const L = friendsList(), nm = cleanName(n) || 'Tu amigo'; let f = L.find(x => x.bz === bz);
+  if (f){ if (n && cleanName(n)) f.n = nm; }
+  else { if (L.length >= 60) return null; f = { bz, n: nm, at: Date.now() }; L.push(f); }
+  save(); return f;
+}
+async function friendSend(f, k, v){
+  if (!friendsReady()) return { err:'Para mandar cosas a tus amigos hace falta abrir PETMI desde su página web.' };
+  try { const r = await fetch(BZ_URL() + '/buzon/send', { method:'POST', headers:{ 'Content-Type':'application/json' },
+      body: JSON.stringify({ to: f.bz, from: await myBz(), n: playerName() || 'Tu amigo', k, v: String(v || '').slice(0, 600) }) });
+    if (r.status === 429) return { err:`El buzón de ${f.n} está lleno. Cuando entre en PETMI se vaciará.` };
+    if (!r.ok) return { err:'No se ha podido mandar. Prueba otra vez en un rato.' };
+    f.sent = Date.now(); state.tally.mandados = (state.tally.mandados || 0) + 1; save(); return { ok:true };
+  } catch(e){ return { err:'Sin conexión: no se ha podido mandar.' }; }
+}
+const BZ_LABEL = { regalo:'te ha mandado un regalo', visita:'quiere venir de visita', musica:'te ha mandado una canción', cria:'quiere criar contigo',
+  reto:'ha jugado el reto de hoy', amigo:'ya es tu amigo', hola:'te saluda' };
+const BZ_BTN = { regalo:'Abrir', visita:'Abrirle', musica:'Oírla', cria:'Criar', reto:'Jugar', amigo:'¡Bien!', hola:'¡Hola!' };
+const BZ_IC = { regalo:'gift', visita:'hood', musica:'musica', cria:'egg', reto:'trophy', amigo:'bond', hola:'hand' };
+let inboxAt = 0, inboxBusy = false;
+async function inboxFetch(force){
+  if (!friendsReady() || inboxBusy) return 0;
+  if (!force && Date.now() - inboxAt < 45000) return 0;
+  inboxAt = Date.now(); inboxBusy = true;
+  try { await myBz();
+    const r = await fetch(BZ_URL() + '/buzon/take', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ id: devId() }) });
+    if (!r.ok) return 0;
+    const j = await r.json(), items = Array.isArray(j.items) ? j.items : []; let first = null;
+    for (const m of items){
+      if (!m || typeof m.k !== 'string' || !BZ_LABEL[m.k] || typeof m.v !== 'string' || !okBzId(m.from)) continue;
+      const nm = cleanName(m.n) || 'Tu amigo', had = friendsList().some(f => f.bz === m.from);
+      addFriend(m.from, nm);                                         // quien te escribe ya te tenía: queda en tus amigos
+      if (m.k === 'amigo' && had) continue;
+      const it = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), at: +m.at || Date.now(), k: m.k, v: m.v.slice(0, 600), from: m.from, n: nm };
+      inboxList().push(it); first = first || it;
+    }
+    if (inboxList().length > 40) state.inbox = state.inbox.slice(-40);
+    if (first){ save(); try { SFX.happy(); } catch(e){}
+      if (typeof sheetIsOpen === 'function' && !sheetIsOpen() && !document.hidden) whenCalm(() => { if (!sheetIsOpen()) screenFriends(); });
+      else toast(`${first.n} ${BZ_LABEL[first.k]}. Está en Más › Amigos.`); }
+    return first ? 1 : 0;
+  } catch(e){ return 0; } finally { inboxBusy = false; }
+}
+function inboxDrop(m){ state.inbox = inboxList().filter(x => x.id !== m.id); save(); }
+function closeAllSheets(){ for (let i = 0; i < 10 && sheetIsOpen(); i++){ try { if (sheetModal) closeModal(); else closeSheet(); } catch(e){ break; } } }
+function inboxOpen(m){
+  SFX.tap();
+  if (m.k === 'regalo'){ const r = importGiftCode(m.v);
+    if (r.err){ toast(r.err); if (!/Hoy ya|lleno/.test(r.err)){ inboxDrop(m); sheetRefresh && sheetRefresh(); } return; }
+    inboxDrop(m); renderAll(); sheetRefresh && sheetRefresh(); GiftEnvelope.show(r.egg); return; }
+  if (m.k === 'visita'){ inboxDrop(m); closeAllSheets(); visitFromCode(m.v, true); return; }
+  if (m.k === 'musica'){ inboxDrop(m); screenMusic(m.v); return; }
+  if (m.k === 'cria'){ const f = friendGenome(m.v); inboxDrop(m);
+    if (!f.g){ toast('Esa invitación no se puede leer.'); sheetRefresh && sheetRefresh(); return; }
+    state.pendingCria = encodeGenome(f.g); save(); screenNest(); toast(`La mascota de ${m.n} está lista para criar contigo.`); return; }
+  if (m.k === 'reto'){ inboxDrop(m); screenGames(); return; }
+  inboxDrop(m); SFX.happy(); sheetRefresh && sheetRefresh();
+}
+function parseInvite(text){
+  const m = String(text || '').match(/amigo=([A-Za-z0-9_-]{16})(?:~([^\s&#]*))?/);
+  return m ? { bz: m[1], n: cleanName(safeDecode(m[2] || '')) || 'Tu amigo' } : null;
+}
+async function inviteText(){ const bz = await myBz();
+  return `¡Hazte mi amigo en PETMI! Así nos mandamos regalos, visitas y canciones sin copiar códigos. Toca el enlace (o pega este mensaje en PETMI › Más › Amigos): ${pageBase()}?amigo=${bz}~${encodeURIComponent(playerName() || '')}`; }
+async function shareInvite(){
+  if (!playerName()){ toast('Primero dile tu nombre a PETMI: así tus amigos sabrán que eres tú.'); askPlayerName(true); return; }
+  const t = await inviteText();
+  try { if (navigator.share){ await navigator.share({ title:'PETMI · Amigos', text:t }); return; } } catch(e){ if (e && e.name === 'AbortError') return; }
+  copyText(t).then(ok => toast(ok ? 'Invitación copiada: mándasela a quien quieras.' : 'No se ha podido copiar.'));
+}
+async function acceptInvite(inv){
+  await myBz();
+  if (inv.bz === myBzCache){ toast('Esa invitación es tuya: mándasela a un amigo.'); return; }
+  const f = addFriend(inv.bz, inv.n); if (!f){ toast('No caben más amigos.'); return; }
+  SFX.happy(); sheetRefresh && sheetRefresh();
+  const r = await friendSend(f, 'amigo', '');
+  toast(r.ok ? `¡${f.n} y tú ya sois amigos!` : `${f.n} ya está en tus amigos. ${r.err}`);
+}
+/* «Mándaselo directo a:» con un botón por amigo. Sin amigos (o sin servidor), nada. */
+function friendChipsEl(k, v){
+  const L = friendsList(); if (!friendsReady() || !L.length) return null;
+  const box = el('div', 'frsend'); box.appendChild(el('div', 'hint', 'Mándaselo directo a:'));
+  const row = el('div', 'frchips');
+  for (const f of L.slice().sort((a, b) => (b.sent || 0) - (a.sent || 0)).slice(0, 12)){
+    const b = el('button', 'cta sm ghost', f.n); b.dataset.bz = f.bz;
+    b.onclick = async e => { e.stopPropagation(); if (b.disabled) return; b.disabled = true; SFX.tap(); b.textContent = '…';
+      const r = await friendSend(f, k, v);
+      if (r.ok){ b.innerHTML = icon('check') + f.n; b.classList.add('sent'); SFX.happy(); toast(`¡Mandado a ${f.n}!`); }
+      else { b.disabled = false; b.textContent = f.n; SFX.refuse && SFX.refuse(); toast(r.err); } };
+    row.appendChild(b); }
+  box.appendChild(row); return box;
+}
+/* Mandar algo: a un amigo (directo a su buzón) o, como siempre, por otra app. */
+function friendPicker(o){
+  if (!friendsReady() || !friendsList().length){ o.other(); return; }
+  openSheet(o.title || 'Mandar', body => {
+    body.appendChild(friendChipsEl(o.k, o.v));
+    const b = el('button', 'cta ghost block', icon('gift') + 'Por otra app (chat, mensajes…)'); b.style.marginTop = 'var(--s3)';
+    b.onclick = () => { SFX.tap(); o.other(); }; body.appendChild(b);
+    body.appendChild(el('p', 'hint', 'A tus amigos les llega a su buzón de PETMI, con un aviso si lo tienen activado.'));
+  }, true);
+}
+function screenFriends(opts){
+  opts = opts || {};
+  openSheet('Amigos', body => {
+    const inv = opts.invite && !friendsList().some(f => f.bz === opts.invite.bz) && opts.invite.bz !== myBzCache ? opts.invite : null;
+    if (!friendsReady()){ body.appendChild(el('div', 'card', '<p class="hint" style="margin:0">Los amigos funcionan con PETMI abierta desde su página web y con internet.</p>')); return; }
+    if (inv){ const c = el('div', 'card frinvite');
+      c.innerHTML = `<b>${inv.n} te invita a ser amigos</b><p class="hint" style="margin:6px 0 0">Os podréis mandar regalos, visitas, canciones y crías directamente, sin copiar códigos.</p>`;
+      const b = el('button', 'cta gold block', icon('bond') + 'Aceptar'); b.id = 'frAccept'; b.style.marginTop = 'var(--s2)';
+      b.onclick = () => { if (!playerName()){ toast('Dile tu nombre a PETMI: así sabrá que eres tú.'); askPlayerName(true); return; } acceptInvite(inv); };
+      c.appendChild(b);
+      if (isIOS() && installState() !== 'installed'){
+        c.appendChild(el('p', 'hint', 'En el iPhone los enlaces se abren en Safari. Si juegas con PETMI desde su icono, copia la invitación y pégala allí, en Más › Amigos.'));
+        const cp = el('button', 'cta ghost sm block', 'Copiar la invitación'); cp.onclick = () => copyText(`amigo=${inv.bz}~${encodeURIComponent(inv.n)}`).then(ok => toast(ok ? 'Copiada.' : 'No se ha podido copiar.'));
+        c.appendChild(cp); }
+      body.appendChild(c); }
+    if (!playerName()){ const c = el('div', 'card');
+      c.innerHTML = '<p class="hint" style="margin:0">Para que tus amigos sepan que eres tú, dile tu nombre a PETMI.</p>';
+      const b = el('button', 'cta sm block', 'Decírselo'); b.style.marginTop = 'var(--s2)'; b.onclick = () => { SFX.tap(); askPlayerName(true); }; c.appendChild(b); body.appendChild(c); }
+    const ib = inboxList();
+    if (ib.length){ body.appendChild(section('Tu buzón', 'gift'));
+      for (const m of ib.slice().reverse()){ const c = el('div', 'card inboxitem');
+        const extra = m.k === 'reto' ? `<br><small class="hint">${m.v.split('\n').slice(1, 3).join(' · ').replace(/[<>]/g, '')}</small>` : '';
+        c.innerHTML = `<div class="row" style="justify-content:space-between;gap:10px;align-items:center"><span class="bzline">${icon(BZ_IC[m.k] || 'gift')}<span><b>${m.n}</b> ${BZ_LABEL[m.k]}${extra}</span></span></div>`;
+        const b = el('button', 'cta sm' + (m.k === 'amigo' || m.k === 'hola' ? ' ghost' : ' gold'), BZ_BTN[m.k] || 'Ver'); b.onclick = () => inboxOpen(m);
+        c.querySelector('.row').appendChild(b); body.appendChild(c); } }
+    body.appendChild(section('Tus amigos', 'hood'));
+    const L = friendsList();
+    if (!L.length) body.appendChild(el('p', 'hint', 'Aún no tienes amigos en PETMI. Invita a alguien: cuando acepte, aparecerá aquí.'));
+    for (const f of L){ const c = el('div', 'card frrow');
+      c.innerHTML = `<div class="row" style="justify-content:space-between;gap:8px;align-items:center"><b>${f.n}</b><span class="row" style="gap:6px"></span></div>`;
+      const btns = c.querySelector('span.row');
+      const hi = el('button', 'cta sm ghost', icon('hand') + 'Saludar');
+      hi.onclick = async () => { hi.disabled = true; const r = await friendSend(f, 'hola', activePet() ? activePet().name : ''); toast(r.ok ? `¡Saludo mandado a ${f.n}!` : r.err); if (!r.ok) hi.disabled = false; };
+      const rm = el('button', 'cta sm ghost', '✕'); rm.setAttribute('aria-label', 'Quitar a ' + f.n);
+      rm.onclick = () => { if (!rm.dataset.sure){ rm.dataset.sure = '1'; rm.textContent = 'Quitar'; toast(`Toca otra vez para quitar a ${f.n}.`); return; }
+        state.friends = friendsList().filter(x => x.bz !== f.bz); save(); sheetRefresh(); };
+      btns.appendChild(hi); btns.appendChild(rm); body.appendChild(c); }
+    const ivb = el('button', 'cta gold block', icon('gift') + 'Invitar a un amigo'); ivb.id = 'frInvite'; ivb.style.marginTop = 'var(--s3)';
+    ivb.onclick = () => { SFX.tap(); shareInvite(); }; body.appendChild(ivb);
+    { const c = el('div', 'card'); c.style.marginTop = 'var(--s3)';
+      c.innerHTML = '<b>¿Te han mandado una invitación?</b><br><small class="hint">Pégala aquí (vale el mensaje entero).</small>';
+      const row = el('div', 'friendrow'); const input = document.createElement('input'); input.type = 'text'; input.className = 'namefield'; input.id = 'frPaste';
+      input.placeholder = 'Pega la invitación'; input.autocomplete = 'off'; input.setAttribute('aria-label', 'Invitación de un amigo');
+      const ok = el('button', 'cta sm', 'Añadir'); ok.onclick = () => { const i2 = parseInvite(input.value);
+        if (!i2){ SFX.refuse && SFX.refuse(); toast('Eso no parece una invitación de PETMI.'); return; }
+        if (!playerName()){ toast('Dile tu nombre a PETMI: así sabrá que eres tú.'); askPlayerName(true); return; }
+        input.value = ''; acceptInvite(i2); };
+      row.appendChild(input); row.appendChild(ok); c.appendChild(row); body.appendChild(c); }
+    body.appendChild(el('p', 'hint', 'Regalos, visitas, canciones, crías y el reto se mandan desde donde siempre: al tocar «Mandar» verás a tus amigos.'));
+    inboxFetch(); });
+}
+
+/* --- Navidad en casa (del 20 de diciembre al 6 de enero) ----------------------------------------
+   Lucecitas en todas las habitaciones y un árbol en la Sala. Cada día hay un regalito bajo el árbol;
+   los días grandes, uno grande (y ropa que solo sale estos días). Lo que no abras un día te espera
+   hasta Reyes: nada se pierde ni regaña. */
+const NAV_BIG = {
+  '12-24': { name:'Nochebuena', cos:'xmashat',    coins:40,  say:'¡Un gorro navideño! ¿A que me queda bien?' },
+  '12-25': { name:'Navidad',    cos:'xmasscarf',  coins:60,  say:'¡Una bufanda calentita! ¡Ya tengo el conjunto de Navidad!' },
+  '12-31': { name:'Nochevieja',                   coins:120, say:'¡Doce uvas y un montón de monedas para el año nuevo!' },
+  '01-01': { name:'Año nuevo',                    coins:50,  say:'¡Feliz año nuevo! Este año, más aventuras juntos.' },
+  '01-06': { name:'Reyes',      cos:'reyescrown', coins:80,  say:'¡Los Reyes me han traído una corona!' },
+};
+const NAV_AVISO = {
+  '12-20': ['¡Ya hemos puesto el árbol!', 'Hay lucecitas en casa y un regalo cada día hasta Reyes. ¡Ven a verlo!'],
+  '12-24': ['¡Es Nochebuena!', 'He visto un regalo con tu nombre bajo el árbol. ¿Lo abrimos?'],
+  '12-25': ['¡Feliz Navidad!', 'Hay otro regalo grande bajo el árbol… ¡no puedo esperar!'],
+  '12-31': ['Último día del año', 'Tengo un regalo para despedir el año contigo.'],
+  '01-06': ['¡Han pasado los Reyes!', 'Han dejado algo brillante bajo el árbol.'],
+};
+const NAV_SMALL_SAY = ['¡Un regalito! Gracias por estar aquí conmigo.', '¡Monedas envueltas en papel de estrellas!', '¡Qué bien huele a Navidad!', '¡Me encanta abrir regalos contigo!'];
+let navCache = { t: 0, on: false };
+function navidadOn(t){
+  if (t == null){ const n = Date.now(); if (n - navCache.t < 10000) return navCache.on; navCache = { t: n, on: navidadOn(n) }; return navCache.on; }
+  const d = new Date(t), m = d.getMonth(), day = d.getDate(); return (m === 11 && day >= 20) || (m === 0 && day <= 6);
+}
+function navDays(now){
+  now = now || Date.now(); const d = new Date(now), y = d.getMonth() === 11 ? d.getFullYear() : d.getFullYear() - 1, out = [];
+  for (let i = 0; i < 18; i++){ const dt = new Date(y, 11, 20 + i), md = `${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    out.push({ key: dayKeyOf(dt), md, date: dt, big: NAV_BIG[md] || null, ready: dt.getTime() <= now }); }
+  return out;
+}
+function navOpened(){ if (!state.navidad || typeof state.navidad !== 'object' || !Array.isArray(state.navidad.open)) state.navidad = { open: [] }; return state.navidad.open; }
+const navWaiting = () => navidadOn() ? navDays().filter(x => x.ready && !navOpened().includes(x.key)) : [];
+function navOpen(day){
+  if (!navidadOn() || !day || !day.ready || navOpened().includes(day.key)) return null;
+  const pet = activePet(), b = day.big, coins = b ? b.coins : [15, 20, 25, 30][day.date.getDate() % 4];
+  gainCoins(coins);
+  let cos = null;
+  if (b && b.cos && !state.inventory.cosmetics.includes(b.cos)){ state.inventory.cosmetics.push(b.cos); cos = COSMETIC_BY_ID[b.cos];
+    if (pet && !pet.asleep){ pet.cosmetics = pet.cosmetics || {}; pet.cosmetics[cos.anchor] = cos.id; } }
+  navOpened().push(day.key); if (navOpened().length > 60) navOpened().splice(0, navOpened().length - 60);
+  if (pet){ if (isCareStage(pet)) pet.stats.happiness = clamp(pet.stats.happiness + 8, 0, 100); else addBond(pet, 1);
+    if (b) addMemory(pet, 'regalo', b.name === 'Reyes' ? 'Abrimos juntos los regalos de Reyes' : `Celebramos ${b.name === 'Año nuevo' ? 'el año nuevo' : 'la ' + b.name} juntos`); }
+  state.tally.navidad = (state.tally.navidad || 0) + 1;
+  return { coins, cos, say: b ? b.say : pick(NAV_SMALL_SAY) };
+}
+function navOpenAll(){
+  const days = navWaiting(); if (!days.length) return null; let coins = 0, say = null; const cos = [];
+  for (const d of days){ const r = navOpen(d); if (r){ coins += r.coins; if (r.cos) cos.push(r.cos); say = r.say; } }
+  save(); checkAchievements(); try { SFX.win(); } catch(e){}
+  renderAll(); try { Home.renderContext(); } catch(e){} sheetRefresh && sheetRefresh();
+  const p = activePet(); if (p && say && !p.asleep) petSay(p, say, say);
+  toast(`¡${cos.length ? cos.map(c => c.name).join(' y ') + ' y ' : ''}${coins} monedas!`);
+  return { coins, cos };
+}
+function screenNavidad(){
+  openSheet('Navidad en casa', body => {
+    if (!navidadOn()){ body.appendChild(el('p', 'hint', 'La Navidad vuelve el 20 de diciembre: árbol, lucecitas y un regalo cada día hasta Reyes.')); return; }
+    const wait = navWaiting();
+    body.appendChild(el('div', 'card', '<p class="hint" style="margin:0">Del 20 de diciembre a Reyes hay un regalo cada día bajo el árbol. Los días grandes traen ropa que solo sale estos días. Lo que no abras te espera hasta el 6 de enero.</p>'));
+    if (wait.length){ const b = el('button', 'cta gold block', icon('gift') + (wait.length > 1 ? `Abrir ${wait.length} regalos` : 'Abrir el regalo de hoy')); b.id = 'navOpen'; b.style.marginTop = 'var(--s2)';
+      b.onclick = () => navOpenAll(); body.appendChild(b); }
+    else body.appendChild(el('p', 'hint', '<b>Hoy ya lo has abierto.</b> Mañana habrá otro bajo el árbol.'));
+    body.appendChild(section('Calendario', 'gift'));
+    const g = el('div', 'navcal'), op = navOpened();
+    for (const d of navDays()){ const o = op.includes(d.key);
+      const t = el('div', 'navday' + (d.big ? ' big' : '') + (o ? ' op' : d.ready ? ' ready' : ''));
+      t.innerHTML = `<b>${d.date.getDate()}</b><small>${d.big ? d.big.name : d.date.toLocaleDateString('es-ES', { weekday:'short' }).replace('.', '')}</small>${o ? icon('check') : d.ready ? icon('gift') : ''}`;
+      if (d.big && d.big.cos) t.title = COSMETIC_BY_ID[d.big.cos].name;
+      g.appendChild(t); }
+    body.appendChild(g);
+    const pcs = Object.values(NAV_BIG).filter(b => b.cos).map(b => COSMETIC_BY_ID[b.cos]);
+    body.appendChild(el('p', 'hint', `Ropa de estos días: ${pcs.map(c => `<b>${c.name}</b> (${c.nav})${state.inventory.cosmetics.includes(c.id) ? ' ✓' : ''}`).join(', ')}.`));
+  });
+}
+/* El árbol de la Sala: estrella, bolas que brillan y, si hay regalo esperando, un paquete. */
+const XMAS_TREE = ['.....y.....', '....yYy....', '.....y.....', '.....g.....', '....ggg....', '...gGgrg...', '....gggg...', '...ggbggg..', '..gGgggyg..',
+  '...ggggg...', '..gggrgggg.', '.gGggggbgg.', '..ggggggg..', '.gggyggrggg', 'ggrgggGgbgg', '.....t.....', '.....t.....'];
+function drawXmasTree(c, H, t){
+  const k = Math.max(2, Math.round((H.S || 3) * .9)), w = XMAS_TREE[0].length, x0 = Math.round(H.LW * .85 - w * k / 2), gy = H.fy(.2), y0 = gy - XMAS_TREE.length * k;
+  hEllipse(c, x0 + w * k / 2, gy + 1, w * k * .55, 2 * k, 'rgba(90,70,140,.18)');
+  const tw = Math.floor(t / 500);
+  XMAS_TREE.forEach((row, j) => { for (let i = 0; i < row.length; i++){ const ch = row[i]; if (ch === '.') continue;
+    let col = ch === 'g' ? '#3FA35B' : ch === 'G' ? '#6FCF84' : ch === 't' ? '#8E6F55' : ch === 'y' ? '#FFD84D' : ch === 'Y' ? '#FFF3B0' : ch === 'r' ? '#FF5C7A' : '#79C8EC';
+    if ('rby'.includes(ch) && j > 2 && (tw + i + j) % 3 === 0) col = '#FFFFFF';
+    PX(c, x0 + i * k, y0 + j * k, k, k, col); } });
+  if (navWaiting().length){ const bx = x0 + w * k - k, by = gy - 4 * k;
+    PX(c, bx, by, 4 * k, 4 * k, '#FF5C7A'); PX(c, bx + Math.round(1.5 * k), by, k, 4 * k, '#FFD84D'); PX(c, bx, by + Math.round(1.5 * k), 4 * k, k, '#FFD84D');
+    PX(c, bx + k, by - k, k, k, '#FFD84D'); PX(c, bx + 2 * k, by - k, k, k, '#FFD84D'); }
+}
+
+/* --- Instalarla en el móvil ---------------------------------------------------------------------
+   Lo primero que ve quien abre PETMI en el navegador del móvil: cómo ponerla en la pantalla de
+   inicio, con dibujos. En el iPhone importa hacerlo antes de empezar: la partida de Safari y la de
+   la app son distintas. */
+function installGuide(){
+  const ua = navigator.userAgent || '';
+  const st = installState(); if (st === 'installed') return 'installed';
+  if (isIOS()) return /CriOS|FxiOS|EdgiOS/.test(ua) ? 'ios-other' : 'ios';
+  if (installEvt) return 'ready';
+  if (/Android/i.test(ua)) return /SamsungBrowser/i.test(ua) ? 'samsung' : 'android';
+  return 'desktop';
+}
+const INST_SVG = {
+  share: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5" fill="none" stroke="#2F7DF6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 10H6.5A1.5 1.5 0 0 0 5 11.5v8A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-8A1.5 1.5 0 0 0 17.5 10H16" fill="none" stroke="#2F7DF6" stroke-width="2" stroke-linecap="round"/></svg>',
+  add: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="#3A2F52" stroke-width="2"/><path d="M12 8v8M8 12h8" stroke="#3A2F52" stroke-width="2" stroke-linecap="round"/></svg>',
+  dots: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="5" r="2" fill="#3A2F52"/><circle cx="12" cy="12" r="2" fill="#3A2F52"/><circle cx="12" cy="19" r="2" fill="#3A2F52"/></svg>',
+  menu: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" stroke="#3A2F52" stroke-width="2" stroke-linecap="round"/></svg>',
+  icon: '<img src="petmi-icon-192.png" width="26" height="26" alt="" style="border-radius:7px;vertical-align:middle">',
+};
+function installSteps(kind){
+  const S = INST_SVG;
+  if (kind === 'ios') return [[S.share, 'Toca <b>Compartir</b> en la barra de Safari (abajo; en el iPad, arriba).'], [S.add, 'Baja un poco y toca <b>«Añadir a pantalla de inicio»</b>.'], [S.icon, 'Toca <b>«Añadir»</b> y abre PETMI desde su icono nuevo.']];
+  if (kind === 'ios-other') return [[S.share, 'Toca <b>Compartir</b>, arriba a la derecha, junto a la dirección.'], [S.add, 'Toca <b>«Añadir a pantalla de inicio»</b>. Si no sale, abre esta página en <b>Safari</b>.'], [S.icon, 'Abre PETMI desde su icono nuevo.']];
+  if (kind === 'samsung') return [[S.menu, 'Toca el <b>menú</b> (abajo a la derecha).'], [S.add, 'Toca <b>«Añadir página a»</b> › <b>«Pantalla de inicio»</b>.'], [S.icon, 'Abre PETMI desde su icono nuevo.']];
+  if (kind === 'android') return [[S.dots, 'Toca los <b>tres puntos</b>, arriba a la derecha.'], [S.add, 'Toca <b>«Instalar aplicación»</b> o <b>«Añadir a pantalla de inicio»</b>.'], [S.icon, 'Abre PETMI desde su icono nuevo.']];
+  return [[S.icon, 'En el ordenador también se puede: en Chrome o Edge, toca el icono de instalar en la barra de la dirección.'], [S.share, 'En el móvil se juega mejor: abre esta misma página allí y sigue los pasos.']];
+}
+function screenInstall(first){
+  try { localStorage.setItem('petmi.instalar', '1'); } catch(e){}
+  openSheet('Ponla en tu móvil', body => {
+    const kind = installGuide();
+    if (kind === 'installed'){ body.appendChild(el('div', 'card', '<p class="hint" style="margin:0"><b>¡Ya está instalada!</b> Ábrela siempre desde su icono: funciona sin conexión y te puede avisar.</p>')); return; }
+    body.appendChild(el('div', 'card instwhy', `${INST_SVG.icon}<p class="hint" style="margin:0">PETMI se juega como una app: con su icono en la pantalla de inicio, a pantalla completa, <b>sin conexión</b> y con avisos. Es gratis y no pide cuenta.</p>`));
+    if (kind === 'ready'){ const b = el('button', 'cta gold block', icon('home') + 'Instalar PETMI'); b.id = 'instNow'; b.style.marginTop = 'var(--s2)';
+      b.onclick = async () => { SFX.tap(); try { installEvt.prompt(); const r = await installEvt.userChoice; if (r && r.outcome === 'accepted'){ toast('¡Instalada! Ábrela desde su icono.'); closeSheet(); } } catch(e){} installEvt = null; };
+      body.appendChild(b); body.appendChild(el('p', 'hint', 'O desde el menú del navegador › «Instalar aplicación».')); }
+    else { const ol = el('ol', 'inststeps');
+      for (const [ic, txt] of installSteps(kind)){ const li = document.createElement('li'); li.innerHTML = `<span class="instic">${ic}</span><span>${txt}</span>`; ol.appendChild(li); }
+      body.appendChild(ol); }
+    if (kind === 'ios' || kind === 'ios-other') body.appendChild(el('p', 'hint instwarn', '<b>Hazlo antes de empezar:</b> en el iPhone, la partida de Safari y la de la app son distintas. La de verdad es la de la app.'));
+    const later = el('button', 'cta ghost block', first ? 'Jugar aquí de momento' : 'Vale'); later.id = 'instLater'; later.style.marginTop = 'var(--s3)';
+    later.onclick = () => { SFX.tap(); closeSheet(); }; body.appendChild(later);
+    if (first) body.appendChild(el('p', 'hint', 'Siempre lo tienes en Ajustes › En el móvil.'));
+  });
+}
+function maybeInstallWelcome(){
+  try { if (localStorage.getItem('petmi.instalar')) return; } catch(e){ return; }
+  if (!/^https?:$/.test(location.protocol) || installState() === 'installed') return;
+  if (!(isIOS() || /Android/i.test(navigator.userAgent || ''))) return;
+  if (state.collection.length > 2) { try { localStorage.setItem('petmi.instalar', '1'); } catch(e){} return; }   // ya jugaba aquí: no la asustamos
+  setTimeout(() => { if (!sheetIsOpen()) screenInstall(true); }, 700);
 }
 function avisosIDB(fn){
   try { if (typeof indexedDB === 'undefined') return;
@@ -9196,6 +9573,11 @@ function screenMore(){
       desc:`${plural(state.collection.length, 'mascota', 'mascotas')} · ${albumCount()} de ${SPECIES_N} especies${state.neighborhood.length ? ` · ${plural(state.neighborhood.length, 'vecina', 'vecinas')}` : ''}`,
       extra: postales ? `<span class="chips gainchips">${chip(postales === 1 ? 'Tienes una postal' : `Tienes ${postales} postales`, 'gift')}</span>` : '',
       onclick:() => screenCollection() }));
+    { const nb = friendsReady() ? inboxList().length : 0, nf = friendsReady() ? friendsList().length : 0;
+      body.appendChild(gcard({ icon:'bond', title:'Amigos', desc: nb ? `<b class="ok">${nb === 1 ? 'Tienes algo en el buzón' : `Tienes ${nb} cosas en el buzón`}</b>` : nf ? `${plural(nf, 'amigo', 'amigos')}: mándales regalos, visitas y canciones` : 'Invita a tus amigos y mandaos regalos y visitas sin copiar códigos',
+        extra: nb ? `<span class="chips gainchips">${chip('Buzón', 'gift')}</span>` : '', onclick:() => screenFriends() })); }
+    if (navidadOn()){ const w = navWaiting().length;
+      body.appendChild(gcard({ icon:'gift', title:'Navidad en casa', desc: w ? `<b class="ok">${w === 1 ? 'Hay un regalo bajo el árbol' : `Hay ${w} regalos bajo el árbol`}</b>` : 'Un regalo cada día hasta Reyes', onclick:() => screenNavidad() })); }
     body.appendChild(gcard({ icon:'trophy', title:'Progreso',
       desc:`${state.achievements.length} de ${ACHIEVEMENTS.length} logros · ${plural(medalTotals()[2], 'oro', 'oros')} · racha de ${plural(state.daily.streak, 'día', 'días')}`,
       onclick:() => screenAchievements() }));
@@ -10151,8 +10533,10 @@ function screenMusic(code){
     const shr = el('button', 'cta ghost block', icon('gift') + 'Mandar');
     shr.onclick = () => { if (!m.notes.some(Boolean)){ toast('Pon alguna nota antes de mandarla.'); return; } SFX.tap();
       const t = `¡Escucha «${cleanName(m.name, 24) || 'mi canción'}», la canción que he compuesto en PETMI! Ábrela y la cantará tu mascota: ${musicLink(m)}`;
-      try { if (navigator.share){ navigator.share({ title:'PETMI · Cajita de música', text:t }).catch(() => {}); return; } } catch(e){}
-      copyText(t).then(ok => toast(ok ? 'Enlace copiado: mándaselo a quien quieras.' : 'No se ha podido copiar.')); };
+      const mv = (musicLink(m).match(/[?&]musica=([^&#]*)/) || [])[1] || '';
+      friendPicker({ k:'musica', v: safeDecode(mv), title:'Mandar la canción', other: () => {
+        try { if (navigator.share){ navigator.share({ title:'PETMI · Cajita de música', text:t }).catch(() => {}); return; } } catch(e){}
+        copyText(t).then(ok => toast(ok ? 'Enlace copiado: mándaselo a quien quieras.' : 'No se ha podido copiar.')); } }); };
     row.appendChild(sv); row.appendChild(shr); body.appendChild(row);
     const row2 = el('div', 'row'); row2.style.cssText = 'gap:10px;margin-top:10px';
     const nw = el('button', 'cta ghost block', 'Nueva');
@@ -10791,10 +11175,10 @@ function safeDecode(x){ try { return decodeURIComponent(x); } catch(e){ return S
 function takeLinkFromUrl(){
   let q = ''; try { q = location.search || ''; } catch(e){ return null; }
   const get = k => { const m = q.match(new RegExp('[?&]' + k + '(?:=([^&#]*))?(?:&|#|$)', 'i')); return m ? safeDecode(m[1] || '') : null; };
-  const v0 = get('visita'), r = get('r'), mu = get('musica'), re = get('reto'), v = v0 != null && r ? v0 + '&r=' + r : v0;
-  if (v == null && mu == null && re == null) return null;
+  const v0 = get('visita'), r = get('r'), mu = get('musica'), re = get('reto'), am = get('amigo'), v = v0 != null && r ? v0 + '&r=' + r : v0;
+  if (v == null && mu == null && re == null && am == null) return null;
   try { history.replaceState(null, '', pageBase() + location.hash); } catch(e){}
-  LINK_OPEN = v != null ? { k:'visita', v: String(v).slice(0, 200) } : mu != null ? { k:'musica', v: String(mu).slice(0, 200) } : { k:'reto' };
+  LINK_OPEN = am != null ? { k:'amigo', v: String(am).slice(0, 80) } : v != null ? { k:'visita', v: String(v).slice(0, 200) } : mu != null ? { k:'musica', v: String(mu).slice(0, 200) } : { k:'reto' };
   if (state && LINK_OPEN.k !== 'reto'){ state.pendingLink = LINK_OPEN; save(); }
   return LINK_OPEN;
 }
@@ -10806,6 +11190,7 @@ function openPendingLink(){
   if (L.k === 'reto'){ screenGames(); return true; }
   if (L.k === 'visita' && typeof visitFromCode === 'function'){ visitFromCode(L.v, true); return true; }
   if (L.k === 'musica' && typeof screenMusic === 'function'){ screenMusic(L.v); return true; }
+  if (L.k === 'amigo'){ const inv = parseInvite('amigo=' + L.v); if (inv){ myBz().then(() => screenFriends({ invite: inv })).catch(() => screenFriends({ invite: inv })); return true; } }
   return false;
 }
 function takeCriaFromUrl(){
@@ -10853,9 +11238,11 @@ function visitLink(pet){
    y ella sigue contigo. Se dice siempre, para que nadie tema quedarse sin ella. */
 const visitStays = pet => `${pet.name} se queda contigo: a tu amigo le llega una visita suya.`;
 function shareVisit(pet){
-  const t = `¡${pet.name} quiere ir de visita a tu casa en PETMI! Ábrelo aquí y pasará el día contigo: ${visitLink(pet)}`;
-  try { if (navigator.share){ toast(visitStays(pet)); navigator.share({ title:'PETMI · De visita', text:t }).catch(() => {}); return; } } catch(e){}
-  copyText(t).then(ok => toast(ok ? `Invitación copiada. ${visitStays(pet)}` : 'No se ha podido copiar.'));
+  const link = visitLink(pet), t = `¡${pet.name} quiere ir de visita a tu casa en PETMI! Ábrelo aquí y pasará el día contigo: ${link}`;
+  const mv = link.match(/[?&]visita=([^&#]*)(?:&r=([^&#]*))?/) || [], vv = safeDecode(mv[1] || '') + (mv[2] ? '&r=' + safeDecode(mv[2]) : '');
+  friendPicker({ k:'visita', v: vv, title:`Mandar a ${pet.name} de visita`, other: () => {
+    try { if (navigator.share){ toast(visitStays(pet)); navigator.share({ title:'PETMI · De visita', text:t }).catch(() => {}); return; } } catch(e){}
+    copyText(t).then(ok => toast(ok ? `Invitación copiada. ${visitStays(pet)}` : 'No se ha podido copiar.')); } });
 }
 /* La visita de hoy, como mascota (o null). Se va sola al cambiar el día. */
 function visitorPet(){
@@ -14872,7 +15259,7 @@ function tradeItem(id){
   if (f) return { id, name: f.name, price: f.price || 0, kind:'casa', slot: furnKind(id), obj: f, base: FURN_BY_ID[f.v ? f.v.base : id], pal: f.v && f.v.pal };
   return null;
 }
-const tradeable = it => { if (it && !it.kind) it = tradeItem(it.id); return !!(it && it.price > 0 && !it.obj.gold && !it.obj.album && !it.obj.unlock); };
+const tradeable = it => { if (it && !it.kind) it = tradeItem(it.id); return !!(it && it.price > 0 && !it.obj.gold && !it.obj.album && !it.obj.nav && !it.obj.unlock); };
 const ownsItem = it => it.kind === 'ropa' ? state.inventory.cosmetics.includes(it.id) : (state.inventory.decor || []).includes(it.id);
 const itemSoldNow = it => (!it.pal || palAvailable(it.pal)) && wxAvailable(it.base && it.base.wx);
 function pickTraderItems(){
@@ -17917,9 +18304,10 @@ function drawHomeRoom(c, H, t){
   c.drawImage(roomBase(id, P, L, H.LH, HOR), 0, 0);
   if (P.stars) drawWallStars(c, t);
   // guirnalda (banderines u otra comprada) y ventana
-  drawGarland(c, furnOf(id, 'garland'), L, H.hudL + 3, t);
+  { const gar = furnOf(id, 'garland'); drawGarland(c, gar === 'gar-def' && navidadOn() ? 'gar-lights' : gar, L, H.hudL + 3, t); }   // en Navidad, lucecitas
   drawWindow(c, Math.round(L / 2 - 22), H.hudL + 20, 44, 34, t);
   HOME_ROOM_ART[id](c, H, P, t);
+  if (id === 'play' && navidadOn()) drawXmasTree(c, H, t);
   { const wa = furnOf(id, 'wallart'); if (WALL_ART[wa]){ const sp = WALL_SPOT[id](H); WALL_ART[wa](c, Math.round(sp.x), Math.round(sp.y), t); } }
   // alfombra en el centro del suelo (la redonda de siempre u otra comprada)
   const rcy = H.fy(.55), rx = Math.round(L * .36), ry = Math.max(8, Math.round((H.NEAR - H.FAR) * .2));
@@ -18294,7 +18682,7 @@ const VARIANT = {};                       // id de variante → { base, pal }
 const vid = (base, pal) => base + '~' + pal;
 const priceFor = (p, k) => Math.max(20, Math.round(p * (k || 1.15) / 5) * 5);
 /* Ropa y accesorios (no los premios): cada uno en los 16 colores. */
-for (const c of COSMETICS.filter(c => !c.gold && !c.album && !c.v && !c.wx).slice()){
+for (const c of COSMETICS.filter(c => !c.gold && !c.album && !c.nav && !c.v && !c.wx).slice()){
   const art = COSMETIC_ART[c.id]; if (!art) continue;
   for (const p of PALETTES){
     const id = vid(c.id, p.id);
@@ -19521,7 +19909,7 @@ const Home = {
     const pet = activePet(), inv = state.inventory;
     const navSig = currentRoom + '|' + (typeof eggReady === 'function' && eggReady()) + '|' + retoPending() + '|' + nestNews();
     const fw = pet && pet.genoma ? fxOf(pet).whim : null;
-    const ctxSig = [currentRoom, pet && pet.asleep, inv.soap, inv.drink, fw && fw.kind, ...FOOD_ITEMS.map(f => inv.food[f.id] || 0)].join();
+    const ctxSig = [currentRoom, pet && pet.asleep, inv.soap, inv.drink, fw && fw.kind, currentRoom === 3 && navidadOn() ? navWaiting().length : 0, ...FOOD_ITEMS.map(f => inv.food[f.id] || 0)].join();
     if (!Room.drag){
       if (navSig !== this.navSig){ this.navSig = navSig; this.renderUI(); this.ctxSig = ctxSig; return; }
       if (ctxSig !== this.ctxSig){ this.ctxSig = ctxSig; this.renderContext(); }
@@ -19668,7 +20056,8 @@ const Home = {
     } else {
       pill('hood', 'Paseo', () => { if (pet) Game.start('paseo', pet, false); });
       pill('star', 'Trucos', () => screenTricks(pet));
-      pill('happy', 'Pelota', () => { const b = this.ball; b.x = 12; b.z = 30; b.d = Math.random(); b.vx = randInt(120, 180); b.vz = 160; b.vd = (Math.random() - .5) * .8; SFX.tap(); });
+      if (navidadOn() && navWaiting().length) pill('gift', 'Árbol', () => screenNavidad(), navWaiting().length);   // en Navidad, con regalo esperando, el árbol ocupa el sitio de la pelota
+      else pill('happy', 'Pelota', () => { const b = this.ball; b.x = 12; b.z = 30; b.d = Math.random(); b.vx = randInt(120, 180); b.vz = 160; b.vd = (Math.random() - .5) * .8; SFX.tap(); });
       pill('pad', 'Jugar', () => screenGames());
     }
     if (box.classList) box.classList.toggle('four', box.children.length >= 4 && currentRoom !== 0);
@@ -20316,6 +20705,12 @@ if (false){                                        // versión publicada: sin ga
 }
 /* Si ya tenías los avisos puestos y ahora hay servidor, te apunta sola (sin volver a pedir permiso). */
 setTimeout(() => { try { if (avisosOn() && pushReady() && !state.settings.pushOn && Notification.permission === 'granted') pushSubscribe(); } catch(e){} }, 4000);
+/* Amigos: mira el buzón al abrir y al volver a la app. Y, la primera vez en el navegador del móvil, cómo instalarla. */
+setTimeout(() => { try { myBz().catch(() => {}); inboxFetch(true); } catch(e){} }, 2500);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(() => { try { inboxFetch(); } catch(e){} }, 900); });
+/* Una invitación de amistad abierta antes de tener mascota espera: en cuanto nace y acaba los primeros pasos, sale sola. */
+setInterval(() => { try { const L = state.pendingLink; if (L && L.k === 'amigo' && state.collection.length && splashDone && !tutStep() && homeCalm()) openPendingLink(); } catch(e){} }, 4000);
+try { if (!window.__noTips) maybeInstallWelcome(); } catch(e){}
 window.__petmiOk = true;                              // arrancó: la red de seguridad de arriba ya no hace falta
 </script>
 </body>
