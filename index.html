@@ -1458,7 +1458,8 @@ small.hint, span.hint{ margin:0; }
 #sheetBody.go-back{ animation:sback .24s cubic-bezier(.2,.8,.3,1); }
 @keyframes sfwd{ from{ transform:translateX(26px); opacity:0; } }
 @keyframes sback{ from{ transform:translateX(-26px); opacity:0; } }
-#sheetBody{ overscroll-behavior:contain; -webkit-mask-image:linear-gradient(transparent 0, #000 10px); mask-image:linear-gradient(transparent 0, #000 10px); padding-top:8px; }
+#sheetBody{ overscroll-behavior:contain; }
+#sheetBody.go-tab{ animation:sfade .16s ease-out; } @keyframes sfade{ from{ opacity:.25; } }
 .cta, .tile, .gtile, .gcard, .hp, .hfood, .fchip, .segb, .back{ transition:transform .12s cubic-bezier(.3,1.4,.5,1), box-shadow .12s; }
 .gcard .gainchips{ justify-content:flex-start; margin-top:4px; }
 .sharebtn{ margin-top:var(--s4); }
@@ -1470,7 +1471,7 @@ small.hint, span.hint{ margin:0; }
 .mtile .gsub.hot{ color:#2E9D6B; }
 .card.empty .cta{ margin-top:4px; }
 @media (prefers-reduced-motion:reduce){ #sheetBody.go-fwd, #sheetBody.go-back, #sheet.out:not(.on){ animation:none; } #sheet.out:not(.on){ display:none; } }
-body.calm #sheetBody.go-fwd, body.calm #sheetBody.go-back{ animation:none; } body.calm #sheet.out:not(.on){ display:none; }
+body.calm #sheetBody.go-tab, body.calm #sheetBody.go-fwd, body.calm #sheetBody.go-back{ animation:none; } body.calm #sheet.out:not(.on){ display:none; }
 .mtile .gth{ display:grid; place-items:center; background:linear-gradient(160deg,#F5EFFD,#E6DBFA); }
 .mtile .gth > :is(.icn, img, svg){ width:38px; height:38px; }
 .card.empty > .art, .card.empty > canvas, .card.empty > div:first-child{ margin-left:auto; margin-right:auto; width:fit-content; }
@@ -1478,7 +1479,7 @@ body.calm #sheetBody.go-fwd, body.calm #sheetBody.go-back{ animation:none; } bod
 
 /* Se lee mejor: contraste de los textos pequeños y líneas sin palabras sueltas */
 .hint, .gcard .ds, .ds, .sub, .acard p{ text-wrap:pretty; }
-.card.hero .hint, .card.empty .hint, .giftfx .hint, .hero .mudline, #toast, .giftfx .gt, .mbub{ text-wrap:balance; }
+.card.hero .hint, .card.empty .hint, .giftfx .hint, #toast, .giftfx .gt, .mbub{ text-wrap:balance; }
 .chip.hunger, .chip.bond{ color:#AF2C52; } .chip.energy{ color:#8A5600; } .chip.clean{ color:#1F6A93; } .chip.happy{ color:#1B705A; }
 .gcard .ds b.ok, .mtile .gsub.hot{ color:#1F7A5C; }
 .phlbl, .mlbl{ color:#6B5C88; } #hname small{ color:#8653D1; } .navday.big b{ color:#B8304C; } .navday small{ color:#6B5C88; }
@@ -1486,6 +1487,13 @@ body.calm #sheetBody.go-fwd, body.calm #sheetBody.go-back{ animation:none; } bod
 .cta.rose{ background:linear-gradient(170deg, #E8557A 0%, #C93A62 100%); }
 .namefield{ min-height:52px; } .m-name .mform .namefield{ flex:none; } .m-name .mform{ gap:12px; }
 #sheetBody > .namefield{ display:block; width:100%; }
+
+/* Los marcos, sombras y el anillo de foco ya no se recortan por los lados */
+#sheetBody{ width:calc(100% + 2 * var(--s4)); max-width:calc(640px + 2 * var(--s4)); margin-left:0; margin-right:0; align-self:center; padding-left:var(--s4); padding-right:var(--s4); flex-shrink:1; }
+.tile.hasnew{ padding-top:34px; }
+.gcard .ic.th .thumb{ width:54px; height:54px; display:grid; place-items:center; overflow:hidden; }
+.gcard .ic.th .thumb canvas{ width:50px !important; height:50px !important; object-fit:contain; }
+.namefield:focus-visible{ outline-offset:0; border-radius:var(--r-pill); }
 </style>
 </head>
 <body>
@@ -2286,7 +2294,7 @@ function eggLeft(egg){ return egg ? Math.max(0, egg.incubationSecondsTotal - egg
 function fmtTime(s){
   s = Math.max(0, Math.ceil(s));
   const h = Math.floor(s/3600), m = Math.floor(s%3600/60), ss = s%60;
-  return h ? (m ? `${h} h ${m} min` : `${h} h`) : m ? (ss ? `${m} min ${ss} s` : `${m} min`) : `${ss} s`;
+  return h ? (m ? `${h}\u00a0h ${m}\u00a0min` : `${h}\u00a0h`) : m ? (ss ? `${m}\u00a0min ${ss}\u00a0s` : `${m}\u00a0min`) : `${ss}\u00a0s`;
 }
 /* ============================================================================
    BLOQUE A2 — GENOMA
@@ -6778,16 +6786,16 @@ function gcard(o){
 let toastTimer = 0;
 let tutToasts = [];
 let splashToasts = [], toastWait = [], toastWaitT = 0, toastFree = 0;
-function toast(msg){
+function toast(msg, now){                       // now: respuesta a algo que acabas de tocar; sale aunque haya una escena
   /* En la portada tapaban «Toca para ver a…»: salen al entrar en casa, de uno en uno. */
   try { if (!splashDone && !$('splash').classList.contains('gone')){ if (splashToasts.length < 3 && !splashToasts.includes(msg)) splashToasts.push(msg); return; } } catch(e){}
   /* Durante el primer cuidado guiado solo hablan sus tres frases: lo demás espera a que acabe. */
-  if (typeof tutStep === 'function' && tutStep()){ if (tutToasts.length < 4) tutToasts.push(msg); return; }
-  if (typeof document !== 'undefined' && document.getElementById && document.getElementById('sectionTip')){ if (tutToasts.length < 4) tutToasts.push(msg); return; }   // mientras te explica algo, los avisos esperan
+  if (!now && typeof tutStep === 'function' && tutStep()){ if (tutToasts.length < 4) tutToasts.push(msg); return; }
+  if (!now && typeof document !== 'undefined' && document.getElementById && document.getElementById('sectionTip')){ if (tutToasts.length < 4) tutToasts.push(msg); return; }   // mientras te explica algo, los avisos esperan
   /* En plena partida, un logro o el tiempo tapaban el marcador: esperan a que acabe. */
   if (typeof Game !== 'undefined' && Game.active && !Game.ended && typeof Arena !== 'undefined' && Arena.on){ if (tutToasts.length < 4) tutToasts.push(msg); return; }
   /* Durante una escena (una postal, criar, poner nombre…) tapaban botones: esperan a que termine. */
-  if (document.body && overlayOn()){ if (toastWait.length < 4 && !toastWait.includes(msg)) toastWait.push(msg);
+  if (!now && document.body && overlayOn()){ if (toastWait.length < 4 && !toastWait.includes(msg)) toastWait.push(msg);
     if (!toastWaitT) toastWaitT = setInterval(() => { if (overlayOn() || performance.now() < toastFree) return; const m = toastWait.shift(); if (m) toast(m); if (!toastWait.length){ clearInterval(toastWaitT); toastWaitT = 0; } }, 400); return; }
   toastFree = performance.now() + 3000;
   const t = $('toast');
@@ -6888,7 +6896,7 @@ let sheetRefresh = null, sheetStack = [], sheetModal = false, sheetPrimary = nul
 let sheetReplaceNext = false;        // la siguiente hoja sustituye a la actual (pestañas de un bloque), sin apilarse
 let sheetOpenedAt = 0;
 function openSheet(title, build, push, live, opts){
-  if (sheetReplaceNext){ push = false; sheetReplaceNext = false; }
+  const tabbed = sheetReplaceNext; if (sheetReplaceNext){ push = false; sheetReplaceNext = false; }
   const wasOpen = $('sheet').classList.contains('on');
   if (!wasOpen) sheetOpenedAt = performance.now();
   if (push !== false && sheetRefresh && !sheetModal)
@@ -6910,20 +6918,20 @@ function openSheet(title, build, push, live, opts){
   renderWallet();
   $('sheet').classList.add('on');
   $('sheetBody').scrollTop = 0;                     // con la hoja ya visible: si no, el navegador le devolvía el scroll de la pantalla anterior
-  if (!wasOpen) SFX.open(); else sheetMove('fwd');
+  if (!wasOpen) SFX.open(); else sheetMove(tabbed ? 'tab' : 'fwd');
   syncBar();
 }
 /* Al entrar en una pantalla el contenido llega por la derecha; al volver, por la izquierda. */
-function sheetMove(dir){ const b = $('sheetBody'); if (!b || !b.classList) return; b.classList.remove('go-fwd', 'go-back'); void b.offsetWidth; b.classList.add('go-' + dir); }
+function sheetMove(dir){ const b = $('sheetBody'); if (!b || !b.classList) return; b.classList.remove('go-fwd', 'go-back', 'go-tab'); void b.offsetWidth; b.classList.add('go-' + dir); }
 let sheetOutT = 0;
 function sheetOut(){ const s = $('sheet'); if (!s.classList.contains('on')) return; s.classList.add('out'); clearTimeout(sheetOutT); sheetOutT = setTimeout(() => s.classList.remove('out'), 190); setTimeout(syncBar, 0); }
 /* La barra de estado del móvil toma el color de lo que hay debajo (la pared de la habitación, el cielo, el menú o el juego). */
 let barKey = '';
 function syncBar(){
   try { const m = document.querySelector('meta[name="theme-color"]'); if (!m) return;
-    const splash = !$('splash').classList.contains('gone'), ar = Arena.on, sh = sheetIsOpen(), key = splash ? 's' : ar ? 'a' + Game.id + !!Game.active : sh ? 'm' : 'c' + currentRoom + (Home.cv ? Home.cv.width : 0) + Math.floor(Date.now() / 600000);
+    const splash = !$('splash').classList.contains('gone'), ar = Arena.on, sh = sheetIsOpen(), key = splash ? 's' : ar ? 'a' + Game.id + !!Game.active : sh ? 'm' + (document.documentElement.dataset.ui || '') : 'c' + currentRoom + (Home.cv ? Home.cv.width : 0) + Math.floor(Date.now() / 600000);
     if (key === barKey) return;
-    let col = splash ? '#FFE1EC' : '#FFEAF2';
+    const th = UI_THEMES.find(q => q.id === (document.documentElement.dataset.ui || 'def')); let col = splash ? '#FFE1EC' : th && th.id !== 'def' ? th.sky : '#FFEAF2';
     const cv = splash || (sh && !ar) ? null : ar ? Arena.cv : Home.cv;
     if (cv && cv.width){ const k = document.createElement('canvas'); k.width = k.height = 1; const x = k.getContext('2d'); x.drawImage(cv, 3, 1, 1, 1, 0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data; if (d[3] < 200) return; col = '#' + [d[0], d[1], d[2]].map(v => v.toString(16).padStart(2, '0')).join(''); }
     barKey = key; m.setAttribute('content', col); document.documentElement.style.backgroundColor = col;
@@ -7258,7 +7266,7 @@ function screenNest(){
     const gift = el('div', 'card');
     gift.innerHTML = `<b>Abrir un regalo</b><br><small class="hint">${giftUsedToday() ? 'Hoy ya has abierto uno. Mañana, otro.' : 'Pega el código de mascota que te han regalado: llega un huevo con su copia (1 h).'}</small>`;
     const grow = el('div', 'row'); grow.style.cssText = 'margin-top:var(--s2);gap:8px';
-    const gin = document.createElement('input'); gin.type = 'text'; gin.className = 'namefield'; gin.id = 'giftInput'; gin.placeholder = 'PETMI-XXXX-XXXX-X'; gin.setAttribute('aria-label', 'Código de mascota'); gin.autocomplete = 'off';
+    const gin = document.createElement('input'); gin.type = 'text'; gin.className = 'namefield'; gin.id = 'giftInput'; gin.placeholder = 'Código o enlace'; gin.setAttribute('aria-label', 'Código de mascota'); gin.autocomplete = 'off';
     const gb = el('button', 'cta sm gold', 'Abrir'); gb.id = 'giftOpen';
     gb.onclick = () => { const r = importGiftCode(gin.value);
       if (r.err){ SFX.refuse && SFX.refuse(); toast(r.err); return; }
@@ -7817,7 +7825,7 @@ function screenBreed(A){
           tile.appendChild(el('div','nm', B.name));
           const pv = breedPreview(A.genoma, B.genoma);
           tile.appendChild(el('div', 'chips', pv.map(o => chip(o.name, o.nueva ? 'star' : null)).join('')));
-          if (pv.some(o => o.nueva)) tile.appendChild(el('span', 'badge', '¡Nueva!'));
+          if (pv.some(o => o.nueva)) { tile.appendChild(el('span', 'badge', '¡Nueva!')); tile.classList.add('hasnew'); };
           if (A.genoma.brillante || B.genoma.brillante) tile.appendChild(el('div', 'sub', `${icon('star4')} 1 de cada 10 sale brillante`));
           tile.onclick = () => {
             const egg = breed(A, B);
@@ -7843,7 +7851,7 @@ function screenBreed(A){
       fc.innerHTML = `<p class="hint" style="margin:0">Pega el código o el enlace de la mascota de un amigo (lo tiene en su ficha). Una vez al día.</p>`;
       const row = el('div', 'friendrow');
       const input = document.createElement('input');
-      input.type = 'text'; input.className = 'namefield'; input.placeholder = 'PETMI-XXXX-XXXX-X o enlace'; input.maxLength = 400;
+      input.type = 'text'; input.className = 'namefield'; input.placeholder = 'Código o enlace'; input.maxLength = 400;
       if (state.pendingCria) input.value = formatCode(state.pendingCria);
       input.setAttribute('aria-label', 'Código de la mascota de tu amigo'); input.autocomplete = 'off'; input.spellcheck = false;
       const prev = el('div', 'chips'); prev.style.marginTop = 'var(--s3)';
@@ -7869,7 +7877,7 @@ function screenBreed(A){
     }
     body.appendChild(fc);
     body.appendChild(el('p', 'hint', `El código de ${A.name}: <b style="user-select:text;-webkit-user-select:text">${petCode(A)}</b>. Pásaselo a tu amigo para que críe con ella.`));
-    if (friendsReady() && friendsList().length){ const fb = el('button', 'cta ghost block', icon('gift') + `Mandar a ${A.name} a un amigo para criar`); fb.id = 'criaSend';
+    if (friendsReady() && friendsList().length){ const fb = el('button', 'cta ghost block', icon('gift') + `Mandar a ${A.name} para criar`); fb.id = 'criaSend';
       fb.onclick = () => { SFX.tap(); friendPicker({ k:'cria', v: petCode(A), title:'Criar con un amigo', other: () => copyText(petCode(A)).then(ok => toast(ok ? 'Código copiado.' : 'No se ha podido copiar.')) }); };
       body.appendChild(fb); }
   });
@@ -9240,8 +9248,8 @@ function friendChipsEl(k, v, once){
     const b = el('button', 'cta sm ghost', f.n); b.dataset.bz = f.bz;
     b.onclick = async e => { e.stopPropagation(); if (b.disabled) return; b.disabled = true; SFX.tap(); b.textContent = '…';
       const r = await friendSend(f, k, v);
-      if (r.ok){ b.innerHTML = icon('check') + f.n; b.classList.add('sent'); if (once) for (const x of row.children) if (x !== b) x.disabled = true; SFX.happy(); toast(`¡Mandado a ${f.n}!`); }
-      else { b.disabled = false; b.textContent = f.n; SFX.refuse && SFX.refuse(); toast(r.err); } };
+      if (r.ok){ b.innerHTML = icon('check') + f.n; b.classList.add('sent'); if (once) for (const x of row.children) if (x !== b) x.disabled = true; SFX.happy(); toast(`¡Mandado a ${f.n}!`, true); }
+      else { b.disabled = false; b.textContent = f.n; SFX.refuse && SFX.refuse(); toast(r.err, true); } };
     row.appendChild(b); }
   box.appendChild(row); return box;
 }
@@ -10495,7 +10503,7 @@ function screenHuerto(){
       const tx = el('div'); tx.style.flex = '1';
       const inSeason = !S.season || S.season === season;
       if (S.season) card.classList.add('season');
-      tx.innerHTML = `<b>${S.name}</b>${S.season ? ` <span class="chip seasonchip">${inSeason ? 'De ' + SEASONS[S.season].name.toLowerCase() : 'Vuelve en ' + SEASONS[S.season].name.toLowerCase()}</span>` : ''}${h.seeds[S.id] ? ` <span class="chip">Tienes ${h.seeds[S.id]}</span>` : ''}<p class="hint" style="margin:2px 0 0">Da ${S.yield[0]}–${S.yield[1]} ${S.plu} en unas ${S.hours} h (regada)</p>`;
+      tx.innerHTML = `<b>${S.name}</b>${S.season ? ` <span class="chip seasonchip">${inSeason ? 'De ' + SEASONS[S.season].name.toLowerCase() : 'Vuelve en ' + SEASONS[S.season].name.toLowerCase()}</span>` : ''}${h.seeds[S.id] ? ` <span class="chip">Tienes ${h.seeds[S.id]}</span>` : ''}<p class="hint" style="margin:2px 0 0">Da ${S.yield[0]}–${S.yield[1]} ${S.plu} en unas ${S.hours}\u00a0h (regada)</p>`;
       card.appendChild(tx);
       const b = buyButton(S.price, inSeason);
       b.onclick = () => { if (!inSeason) return; spend(S.price, () => { h.seeds[S.id] = (h.seeds[S.id] || 0) + 1; toast(`Semilla de ${S.name.toLowerCase()} comprada.`); }); };
@@ -11541,7 +11549,7 @@ function screenInvite(){
         tile.appendChild(thumbEl(A)); tile.appendChild(el('div', 'nm', A.name));
         const pv = breedPreview(A.genoma, g);
         tile.appendChild(el('div', 'chips', pv.map(o => chip(o.name, o.nueva ? 'star' : null)).join('')));
-        if (pv.some(o => o.nueva)) tile.appendChild(el('span', 'badge', '¡Nueva!'));
+        if (pv.some(o => o.nueva)) { tile.appendChild(el('span', 'badge', '¡Nueva!')); tile.classList.add('hasnew'); };
         tile.onclick = () => {
           const r = breedWithFriend(A, code);
           if (r.err){ SFX.refuse(); toast(r.err); return; }
@@ -19973,11 +19981,12 @@ const Home = {
           const d = this.lastScrub ? Math.hypot(x - this.lastScrub.x, y - this.lastScrub.y) : 0;
           if (d > 1){
             this.lastScrub = { x, y };
+            if (tutStep() === 2){ this.tutRub = (this.tutRub || 0) + d; if (this.tutRub > 150) tutAdvance(2); }      // lavarla también es una caricia
             if (isCareStage(pet)) pet.stats.cleanliness = clamp(pet.stats.cleanliness + Math.min(d, 10) * 0.05, 0, 100);
             else roomBond(pet, Math.min(d, 10) * 0.02);
             const { ox, oy, G, S } = this.box(pet), sx = (x - ox) / S, sy = (y - oy) / S;
             if (this.foam.length < 28 && G.at(Math.round(sx), Math.round(sy)) && !this.foam.some(f => Math.hypot(f.x - sx, f.y - sy) < 3))
-              { this.foam.push({ x: sx, y: sy, r: randInt(2, 4) }); if (this.foam.length > 5) tutAdvance(2); }      // lavarla también es una caricia
+              { this.foam.push({ x: sx, y: sy, r: randInt(2, 4) }); }
             if (Math.random() < .12) this.fxBubbles(x, y, 1, 3);                      // burbujitas que se escapan del dedo
             if (Math.random() < .06) SFX.clean();
           }
