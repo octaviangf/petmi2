@@ -18,7 +18,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="PETMI · tu mascota pixel">
 <meta property="og:description" content="Cuida, juega y cría tu mascota pixel. Sin anuncios y sin conexión.">
-<meta property="og:image" content="petmi-destacada-1024x500.png">
+<meta property="og:image" content="https://octaviangf.github.io/petmi2/petmi-destacada-1024x500.png">
 <meta property="og:image:width" content="1024">
 <meta property="og:image:height" content="500">
 <meta name="twitter:card" content="summary_large_image">
@@ -1450,6 +1450,31 @@ small.hint, span.hint{ margin:0; }
 .cta.sm.block{ min-height:42px; }
 .sptable :is(small, b, span){ font-size:10px; letter-spacing:-.3px; }
 @media (max-width:360px){ #hctx.four{ gap:3px; padding:0 2px; } #hctx.four .hp{ padding:0 5px; gap:2px; font-size:12px; letter-spacing:-.2px; } #sheetTitle.long{ font-size:16px; } }
+
+/* Acabado: movimiento, orden y tacto */
+#sheet.out:not(.on){ display:flex; pointer-events:none; animation:sheetout .19s ease-in forwards; }
+@keyframes sheetout{ to{ transform:translateY(22px); opacity:0; } }
+#sheetBody.fwd{ animation:sfwd .24s cubic-bezier(.2,.8,.3,1); }
+#sheetBody.back{ animation:sback .24s cubic-bezier(.2,.8,.3,1); }
+@keyframes sfwd{ from{ transform:translateX(26px); opacity:0; } }
+@keyframes sback{ from{ transform:translateX(-26px); opacity:0; } }
+#sheetBody{ overscroll-behavior:contain; -webkit-mask-image:linear-gradient(transparent 0, #000 10px); mask-image:linear-gradient(transparent 0, #000 10px); padding-top:8px; }
+.cta, .tile, .gtile, .gcard, .hp, .hfood, .fchip, .segb, .back{ transition:transform .12s cubic-bezier(.3,1.4,.5,1), box-shadow .12s; }
+.gcard .gainchips{ justify-content:flex-start; margin-top:4px; }
+.sharebtn{ margin-top:var(--s4); }
+.petacts{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; margin-top:10px; }
+.petacts .cta.sm.ghost{ height:auto; min-height:60px; flex-direction:column; gap:3px; padding:9px 4px 8px; font-size:13px; line-height:1.1; border-radius:18px; }
+.petacts .cta .icn, .petacts .cta img.pxi{ width:22px; height:22px; margin:0; }
+.petacts .isfav{ background:#FFF0F5; color:var(--rose-deep); }
+.petacts .cta:not(.isfav):last-child .icn{ filter:grayscale(1); opacity:.55; }
+.mtile .gsub.hot{ color:#2E9D6B; }
+.card.empty .cta{ margin-top:4px; }
+@media (prefers-reduced-motion:reduce){ #sheetBody.fwd, #sheetBody.back, #sheet.out:not(.on){ animation:none; } #sheet.out:not(.on){ display:none; } }
+body.calm #sheetBody.fwd, body.calm #sheetBody.back{ animation:none; } body.calm #sheet.out:not(.on){ display:none; }
+.mtile .gth{ display:grid; place-items:center; background:linear-gradient(160deg,#F5EFFD,#E6DBFA); }
+.mtile .gth > :is(.icn, img, svg){ width:38px; height:38px; }
+.card.empty > .art, .card.empty > canvas, .card.empty > div:first-child{ margin-left:auto; margin-right:auto; width:fit-content; }
+@media (min-width:600px){ .gtiles:has(> .mtile){ grid-template-columns:repeat(4, minmax(0, 1fr)); } }
 </style>
 </head>
 <body>
@@ -6741,7 +6766,10 @@ function gcard(o){
 
 let toastTimer = 0;
 let tutToasts = [];
+let splashToasts = [];
 function toast(msg){
+  /* En la portada tapaban «Toca para ver a…»: salen al entrar en casa, de uno en uno. */
+  try { if (!splashDone && !$('splash').classList.contains('gone')){ if (splashToasts.length < 3 && !splashToasts.includes(msg)) splashToasts.push(msg); return; } } catch(e){}
   /* Durante el primer cuidado guiado solo hablan sus tres frases: lo demás espera a que acabe. */
   if (typeof tutStep === 'function' && tutStep()){ if (tutToasts.length < 4) tutToasts.push(msg); return; }
   if (typeof document !== 'undefined' && document.getElementById && document.getElementById('sectionTip')){ if (tutToasts.length < 4) tutToasts.push(msg); return; }   // mientras te explica algo, los avisos esperan
@@ -6809,7 +6837,10 @@ function thumbEl(pet, xl){
   return w;
 }
 
-function renderWallet(){ const w = $('wallet'); if (w){ w.innerHTML = icon('coin') + (state.coins < 100000 ? state.coins : state.coins < 1e6 ? Math.floor(state.coins / 1000) + ' k' : (Math.floor(state.coins / 1e5) / 10).toLocaleString('es-ES') + ' M'); w.setAttribute('aria-label', state.coins + ' monedas'); if (w.classList) w.classList.toggle('big', String(state.coins).length >= 5); } refreshBuyButtons(); }
+let hcShown = null, hcRaf = 0;
+function countCoins(node, to){ if (!node) return; const from = hcShown == null ? to : hcShown; if (from === to || (state.settings && state.settings.reducedMotion) || Math.abs(to - from) < 2){ hcShown = to; return to; }
+  cancelAnimationFrame(hcRaf); const t0 = performance.now(), step = n => { const k = Math.min(1, (n - t0) / 520), e = 1 - Math.pow(1 - k, 3); hcShown = Math.round(from + (to - from) * e); const w = $('wallet'); if (w && w.lastChild && w.lastChild.nodeType === 3 && to < 100000) w.lastChild.nodeValue = hcShown; if (k < 1) hcRaf = requestAnimationFrame(step); }; hcRaf = requestAnimationFrame(step); return from; }
+function renderWallet(){ const w = $('wallet'); if (w){ w.innerHTML = icon('coin') + (state.coins < 100000 ? countCoins(w, state.coins) : state.coins < 1e6 ? Math.floor(state.coins / 1000) + ' k' : (Math.floor(state.coins / 1e5) / 10).toLocaleString('es-ES') + ' M'); w.setAttribute('aria-label', state.coins + ' monedas'); if (w.classList) w.classList.toggle('big', String(state.coins).length >= 5); } refreshBuyButtons(); }
 
 function renderAll(){
   const pet = activePet(), root = document.documentElement.style;
@@ -6846,7 +6877,7 @@ function openSheet(title, build, push, live, opts){
   const wasOpen = $('sheet').classList.contains('on');
   if (!wasOpen) sheetOpenedAt = performance.now();
   if (push !== false && sheetRefresh && !sheetModal)
-    sheetStack.push({ title: $('sheetTitle').textContent, build: sheetRefresh._build, live: sheetRefresh._live });
+    sheetStack.push({ title: $('sheetTitle').textContent, build: sheetRefresh._build, live: sheetRefresh._live, top: $('sheetBody').scrollTop });
   sheetModal = !!(opts && opts.modal);
   sheetPrimary = (opts && opts.primary) || null;
   $('sheet').classList.toggle('modal', sheetModal);
@@ -6864,8 +6895,26 @@ function openSheet(title, build, push, live, opts){
   renderWallet();
   $('sheet').classList.add('on');
   $('sheetBody').scrollTop = 0;                     // con la hoja ya visible: si no, el navegador le devolvía el scroll de la pantalla anterior
-  if (!wasOpen) SFX.open();
+  if (!wasOpen) SFX.open(); else sheetMove('fwd');
+  syncBar();
 }
+/* Al entrar en una pantalla el contenido llega por la derecha; al volver, por la izquierda. */
+function sheetMove(dir){ const b = $('sheetBody'); if (!b || !b.classList) return; b.classList.remove('fwd', 'back'); void b.offsetWidth; b.classList.add(dir); }
+let sheetOutT = 0;
+function sheetOut(){ const s = $('sheet'); if (!s.classList.contains('on')) return; s.classList.add('out'); clearTimeout(sheetOutT); sheetOutT = setTimeout(() => s.classList.remove('out'), 190); setTimeout(syncBar, 0); }
+/* La barra de estado del móvil toma el color de lo que hay debajo (la pared de la habitación, el cielo, el menú o el juego). */
+let barKey = '';
+function syncBar(){
+  try { const m = document.querySelector('meta[name="theme-color"]'); if (!m) return;
+    const splash = !$('splash').classList.contains('gone'), ar = Arena.on, sh = sheetIsOpen(), key = splash ? 's' : ar ? 'a' + Game.id + !!Game.active : sh ? 'm' : 'c' + currentRoom + (Home.cv ? Home.cv.width : 0) + Math.floor(Date.now() / 600000);
+    if (key === barKey) return;
+    let col = splash ? '#FFE1EC' : '#FFEAF2';
+    const cv = splash || (sh && !ar) ? null : ar ? Arena.cv : Home.cv;
+    if (cv && cv.width){ const k = document.createElement('canvas'); k.width = k.height = 1; const x = k.getContext('2d'); x.drawImage(cv, 3, 1, 1, 1, 0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data; if (d[3] < 200) return; col = '#' + [d[0], d[1], d[2]].map(v => v.toString(16).padStart(2, '0')).join(''); }
+    barKey = key; m.setAttribute('content', col); document.documentElement.style.backgroundColor = col;
+  } catch(e){}
+}
+setInterval(() => { if (!document.hidden) syncBar(); }, 500);
 function openModal(title, build, primary){
   sheetStack = []; sheetRefresh = null;
   openSheet(title, build, false, false, { modal:true, primary });
@@ -6873,13 +6922,13 @@ function openModal(title, build, primary){
 function closeSheet(){
   if (sheetModal) return;
   if (typeof uiPreview !== 'undefined' && uiPreview && state && state.settings){ applyUiTheme(state.settings.uiTheme); }
-  if (sheetStack.length){ const prev = sheetStack.pop(); openSheet(prev.title, prev.build, false, prev.live); SFX.close(); return; }
+  if (sheetStack.length){ const prev = sheetStack.pop(); openSheet(prev.title, prev.build, false, prev.live); $('sheetBody').scrollTop = prev.top || 0; sheetMove('back'); SFX.close(); return; }      // vuelves justo donde estabas
   if ($('sheet').classList.contains('on')) SFX.close();
-  $('sheet').classList.remove('on'); sheetRefresh = null;
+  sheetOut(); $('sheet').classList.remove('on'); sheetRefresh = null;
 }
 function closeModal(){
   sheetModal = false; sheetPrimary = null; sheetStack = []; sheetRefresh = null;
-  $('sheet').classList.remove('on', 'modal');
+  sheetOut(); $('sheet').classList.remove('on', 'modal');
   SFX.close(); renderAll();
 }
 /* Botón principal de una modal: ancho completo, pegado abajo. */
@@ -7593,8 +7642,11 @@ function screenPet(pet, tab){
       copyText(giftText(pet)).then(go, () => go(false)); setTimeout(() => go(false), 600); };
     const vi = el('button', 'cta ghost sm', icon('hood') + 'De visita');
     vi.onclick = () => { SFX.tap(); shareVisit(pet); };
-    acts.appendChild(sh); acts.appendChild(cn); acts.appendChild(ph); acts.appendChild(gc); acts.appendChild(vi); acts.appendChild(rename); acts.appendChild(fav);
-    hero.appendChild(acts);
+    acts.className = 'petacts'; acts.style.cssText = ''; gc.innerHTML = icon('gift') + 'Regalar'; rename.innerHTML = icon('star') + (renamingId === pet.id ? 'Cancelar' : 'Nombre');
+    fav.classList.toggle('isfav', !!pet.favorite); fav.setAttribute('aria-pressed', pet.favorite ? 'true' : 'false');
+    sh.className = 'cta block sharebtn'; sh.innerHTML = icon('gift') + 'Compartir';
+    for (const b of [ph, cn, vi, gc, rename, fav]) acts.appendChild(b);
+    hero.appendChild(sh); hero.appendChild(acts);
 
     if (renamingId === pet.id){
       const wrap = el('div','row'); wrap.style.marginTop = 'var(--s3)';
@@ -8438,8 +8490,6 @@ function screenShop(){
       card.appendChild(info);
       body.appendChild(card);
     }
-    const cosGlyph = c => { const a = COSMETIC_ART[c.id], w = a.rows[0].length, h = a.rows.length, k = Math.max(2, Math.min(5, Math.floor(40 / Math.max(w, h))));
-      return artCanvas(w, h, k, x => drawArt(x, a, 0, 0, 1)); };
     body.appendChild(catalogBanner());
     { const fl = el('div', 'filters');
       for (const [k, label] of [['all', 'Todo'], ['sets', 'Conjuntos'], ['head', 'Cabeza'], ['neck', 'Cuello'], ['face', 'Cara'], ['back', 'Espalda'], ['prem', 'Premios'], ['mine', 'Lo mío']]){
@@ -9295,6 +9345,8 @@ function navOpenAll(){
   toast(`¡${cos.length ? cos.map(c => c.name).join(' y ') + ' y ' : ''}${coins} monedas!`);
   return { coins, cos };
 }
+const cosGlyph = c => { const a = COSMETIC_ART[c.id], w = a.rows[0].length, h = a.rows.length, k = Math.max(2, Math.min(5, Math.floor(40 / Math.max(w, h))));
+      return artCanvas(w, h, k, x => drawArt(x, a, 0, 0, 1)); };
 function screenNavidad(){
   openSheet('Navidad en casa', body => {
     if (!navidadOn()){ body.appendChild(el('p', 'hint', 'La Navidad vuelve el 20 de diciembre: árbol, lucecitas y un regalo cada día hasta Reyes.')); return; }
@@ -9312,7 +9364,9 @@ function screenNavidad(){
       g.appendChild(t); }
     body.appendChild(g);
     const pcs = Object.values(NAV_BIG).filter(b => b.cos).map(b => COSMETIC_BY_ID[b.cos]);
-    body.appendChild(el('p', 'hint', `Ropa de estos días: ${pcs.map(c => `<b>${c.name}</b> (${c.nav})${state.inventory.cosmetics.includes(c.id) ? ' ✓' : ''}`).join(', ')}.`));
+body.appendChild(section('Ropa de estos días', 'shirt'));
+    { const g3 = el('div', 'grid3'); for (const c of pcs){ const own = state.inventory.cosmetics.includes(c.id), t = el('div', 'tile' + (own ? '' : ' glock')), gl = el('div', 'glyph'); gl.appendChild(cosGlyph(c)); t.appendChild(gl);
+        t.appendChild(el('div', 'nm', c.name)); t.appendChild(el('div', 'sub', own ? '¡Ya es tuya!' : c.nav)); g3.appendChild(t); } body.appendChild(g3); }
   });
 }
 /* El árbol de la Sala: estrella, bolas que brillan y, si hay regalo esperando, un paquete. */
@@ -9614,17 +9668,23 @@ function screenMore(){
       onclick:() => screenCollection() }));
     { const nb = friendsReady() ? inboxList().length : 0, nf = friendsReady() ? friendsList().length : 0;
       body.appendChild(gcard({ icon:'bond', title:'Amigos', desc: nb ? `<b class="ok">${nb === 1 ? 'Tienes algo en el buzón' : `Tienes ${nb} cosas en el buzón`}</b>` : nf ? `${plural(nf, 'amigo', 'amigos')}: mándales regalos, visitas y canciones` : 'Invita a tus amigos y mandaos regalos y visitas sin copiar códigos',
-        extra: nb ? `<span class="chips gainchips">${chip('Buzón', 'gift')}</span>` : '', onclick:() => screenFriends() })); }
+        onclick:() => screenFriends() })); }
     if (navidadOn()){ const w = navWaiting().length;
       body.appendChild(gcard({ icon:'gift', title:'Navidad en casa', desc: w ? `<b class="ok">${w === 1 ? 'Hay un regalo bajo el árbol' : `Hay ${w} regalos bajo el árbol`}</b>` : 'Un regalo cada día hasta Reyes', onclick:() => screenNavidad() })); }
     body.appendChild(gcard({ icon:'trophy', title:'Progreso',
-      desc:`${state.achievements.length} de ${ACHIEVEMENTS.length} logros · ${plural(medalTotals()[2], 'oro', 'oros')} · racha de ${plural(state.daily.streak, 'día', 'días')}`,
+      desc:`${state.achievements.length} de ${ACHIEVEMENTS.length} logros · racha: ${plural(state.daily.streak, 'día', 'días')}`,
       onclick:() => screenAchievements() }));
-    body.appendChild(gcard({ icon:'foto', title:'Foto', desc:'Una foto de tu mascota con el tiempo de hoy, con poses, pegatinas y bocadillo', onclick:() => screenPhoto(activePet()) }));
-    { const n = fotosList().length;
-      body.appendChild(gcard({ icon:'foto', title:'Álbum de fotos', desc: n ? `${plural(n, 'foto guardada', 'fotos guardadas')}: verlas, compartirlas o borrarlas` : 'Aquí van las fotos que guardes', onclick:() => screenFotos() })); }
-    body.appendChild(gcard({ icon:'huerto', title:'Huerto', desc: huertoReady() ? '<b class="ok">¡Hay cosecha!</b> Recógela para la nevera' : 'Planta semillas en el balcón: crecen con horas de verdad', onclick:() => screenHuerto() }));
-    body.appendChild(gcard({ icon:'musica', title:'Cajita de música', desc:'Compón una canción: tu mascota la canta y la baila', onclick:() => screenMusic() }));
+    /* Lo de crear y cuidar, en casillas: se ve todo de un vistazo. */
+    body.appendChild(section('Para hacer juntas', 'star'));
+    { const g = el('div', 'gtiles'), nf = fotosList().length;
+      const tile = (ic, title, sub, fn, hot) => { const b = el('button', 'gtile mtile'), th = el('div', 'gth'), px = PIX_FOR[ic] || ic; if (THUMB_ART[px]) th.appendChild(gameThumb(px)); else th.innerHTML = icon(ic);
+        b.appendChild(th); b.appendChild(el('div', 'gtt', title)); b.appendChild(el('div', 'gsub' + (hot ? ' hot' : ''), sub)); b.onclick = () => { SFX.tap(); fn(); }; g.appendChild(b); };
+      tile('foto', 'Foto', 'Poses y pegatinas', () => screenPhoto(activePet()));
+      tile('book', 'Álbum de fotos', nf ? plural(nf, 'foto', 'fotos') : 'Tus recuerdos', () => screenFotos());
+      tile('huerto', 'Huerto', huertoReady() ? '¡Hay cosecha!' : 'Planta y cosecha', () => screenHuerto(), huertoReady());
+      tile('musica', 'Cajita de música', 'Compón y que cante', () => screenMusic());
+      body.appendChild(g); }
+    body.appendChild(section('PETMI', 'menu'));
     body.appendChild(gcard({ icon:'gear', title:'Ajustes', desc:'Sonido, tu nombre y copia de la partida', onclick:() => screenSettings() }));
   });
 }
@@ -9822,13 +9882,13 @@ const Intro = {
     this.pet = returning ? activePet() : null;
     const vw = (document.documentElement && document.documentElement.clientWidth) || 390;
     const dpr = Math.max(1, window.devicePixelRatio || 1);
-    const k = Math.max(2, Math.floor(Math.min(vw * .62, 300) * dpr / 64));   // escala entera en píxeles físicos
+    const k = Math.max(2, Math.floor(Math.min(vw * .86, 400) * dpr / 96));   // escala entera en píxeles físicos
     this.css = k / dpr;
-    this.cv.width = 64; this.cv.height = 64;
-    this.cv.style.width = this.cv.style.height = (64 * this.css) + 'px';
+    this.cv.width = 96; this.cv.height = 104;                       // sitio de sobra: con gorro, nube o cola salía cortada
+    this.cv.style.width = (96 * this.css) + 'px'; this.cv.style.height = (104 * this.css) + 'px';
     this.c.imageSmoothingEnabled = false;
     const tap = document.getElementById('splashTap');
-    if (tap) tap.textContent = returning ? (this.pet ? `Toca para ver a ${this.pet.name}` : 'Toca para entrar') : 'Toca el huevo para que nazca';
+    if (tap) tap.textContent = returning ? (this.pet ? `Toca para ver a ${this.pet.name}` : state.eggs.length ? 'Toca para ver tu huevo' : 'Toca para entrar') : 'Toca el huevo para que nazca';
     const loop = t => { if (!splashDone) requestAnimationFrame(loop); this.draw(t); };
     requestAnimationFrame(loop);
   },
@@ -9867,12 +9927,13 @@ const Intro = {
   },
   draw(t){
     const c = this.c; if (!c) return;
-    c.clearRect(0, 0, 64, 64);
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 96, 104); c.setTransform(1, 0, 0, 1, 16, 36);
     const now = performance.now(), hue = 335;
     // sombra
     c.fillStyle = 'rgba(120,90,160,.18)'; for (let i = -14; i <= 14; i++) c.fillRect(32 + i, 58 - (Math.abs(i) > 10 ? 0 : 1), 1, Math.abs(i) > 10 ? 1 : 2);
     if (this.phase === 'back'){
-      const p = this.pet; if (!p || !p.genoma) return;
+      const p = this.pet;
+      if (!p || !p.genoma){ const eg = state.eggs.find(e => e.isInNest) || state.eggs[0]; if (eg) drawEgg(c, eg, t, 32, 34, 1.5); return; }      // todavía es un huevo: se ve el huevo, no una sombra sola
       const hop = Math.max(0, Math.round(Math.sin(t / 380) * 3));
       drawPet(c, p, t, { x: 0, y: -4 - hop, scale: 2, emotion: Math.sin(t / 1400) > 0 ? 'feliz' : 'contenta' });
       return;
@@ -10380,7 +10441,9 @@ function screenHuerto(){
     const h = huerto(), now = Date.now();
     const cv = huertoCanvas(); cv.className = 'huertocv'; cv.setAttribute('aria-label', 'El balcón con las macetas'); body.appendChild(cv);
     body.appendChild(el('p', 'hint', 'Crecen con horas de verdad, aunque cierres el juego. Regadas van a buen ritmo un día entero; sin regar, a medio ritmo (nunca se secan). La lluvia las riega sola.'));
+    const noSeeds = !SEEDS.some(S => h.seeds[S.id] > 0), free = h.pots.filter(p => !p).length;
     h.pots.forEach((p, i) => {
+      if (!p && noSeeds) return;
       const card = el('div', 'card pot');
       const st = el('div', 'potst'); st.innerHTML = `<b>Maceta ${i + 1}</b>`; const sp = el('span', 'hint'); sp.textContent = potStatus(p, now); st.appendChild(sp); card.appendChild(st);
       if (p) card.appendChild(el('div', 'potbar', `<i style="width:${Math.round(p.g * 100)}%"></i>`));
@@ -10405,6 +10468,7 @@ function screenHuerto(){
       }
       card.appendChild(row); body.appendChild(card);
     });
+    if (noSeeds && free) body.appendChild(el('div', 'card pot', `<b>${free === h.pots.length ? 'Tus macetas están vacías' : plural(free, 'maceta libre', 'macetas libres')}</b><p class="hint" style="margin:4px 0 0">Elige una semilla aquí abajo y podrás plantarla.</p>`));
     body.appendChild(el('div', 'phlbl', 'Semillas'));
     const season = seasonNow();
     { const S = SEEDS.find(q => q.season === season), nx = SEEDS.find(q => q.season && q.season === Object.keys(SEASONS)[(Object.keys(SEASONS).indexOf(season) + 1) % 4]);
@@ -10895,7 +10959,9 @@ function fotosCanvas(e, im){ return photoCanvas(null, e.o, { scene: im, meta: e.
 function screenFotos(){
   openSheet('Álbum de fotos', body => {
     const a = fotosList();
-    if (!a.length){ body.appendChild(el('p', 'hint', 'Aún no hay fotos. Haz una con «Foto» y toca «Al álbum» para guardarla aquí.')); return; }
+    if (!a.length){ const c = el('div', 'card empty'), p = activePet(); if (p) c.appendChild(thumbEl(p, true)); else c.appendChild(el('div', 'emptyart', icon('foto')));
+      c.appendChild(el('b', null, 'Vuestra primera foto')); c.appendChild(el('p', 'hint', 'Elige una pose, ponle un bocadillo y guárdala aquí con «Al álbum».'));
+      if (p){ const b = el('button', 'cta block', icon('foto') + 'Hacer una foto'); b.onclick = () => { SFX.tap(); screenPhoto(p); }; c.appendChild(b); } body.appendChild(c); return; }
     body.appendChild(el('p', 'hint', `${plural(a.length, 'foto', 'fotos')} de ${FOTOS_MAX}. Toca una para verla, compartirla o borrarla.`
       + (hasAchievement('albumlleno') ? '' : ` Para «Álbum lleno» cuentan ${fotosCuentan(a)} de ${FOTOS_MAX} (de cada día, ${FOTOS_POR_DIA} como mucho).`)));
     { const done = fotoWxDone(), row = el('div', 'albumwxrow');
@@ -20551,7 +20617,7 @@ function startFromSplash(){
   splashDone = true;
   unlockAudio();
   $('splash').classList.add('gone');
-  setTimeout(() => { SFX.happy(); Music.sync(); afterSplash(); }, 250);
+  setTimeout(() => { SFX.happy(); Music.sync(); afterSplash(); splashToasts.splice(0).forEach((m, i) => setTimeout(() => toast(m), 1200 + i * 3100)); }, 250);
 }
 function afterSplash(){
   if (CRIA_OPEN === 'bad'){ CRIA_OPEN = null; setTimeout(() => toast('Ese código no es válido'), 400); }
@@ -20745,6 +20811,9 @@ if (false){                                        // versión publicada: sin ga
 }
 /* Si ya tenías los avisos puestos y ahora hay servidor, te apunta sola (sin volver a pedir permiso). */
 setTimeout(() => { try { if (avisosOn() && pushReady() && !state.settings.pushOn && Notification.permission === 'granted') pushSubscribe(); } catch(e){} }, 4000);
+/* iPhone: al abrir desde el icono salía un fogonazo blanco. Se pinta aquí la pantalla de arranque a la medida de este móvil. */
+try { if (isIOS()) setTimeout(() => { const r = Math.min(3, window.devicePixelRatio || 1), w = Math.min(screen.width, screen.height), h = Math.max(screen.width, screen.height), c = document.createElement('canvas'); c.width = w * r; c.height = h * r; const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, c.height); g.addColorStop(0, '#FFE1EC'); g.addColorStop(1, '#EDE6FB'); x.fillStyle = g; x.fillRect(0, 0, c.width, c.height);
+  const im = new Image(); im.onload = () => { const s = c.width * .3, X = (c.width - s) / 2, Y = c.height * .4 - s / 2; x.save(); x.beginPath(); x.roundRect ? x.roundRect(X, Y, s, s, s * .23) : x.rect(X, Y, s, s); x.clip(); x.drawImage(im, X, Y, s, s); x.restore(); const l = document.createElement('link'); l.rel = 'apple-touch-startup-image'; l.media = `(device-width:${w}px) and (device-height:${h}px) and (orientation:portrait)`; l.href = c.toDataURL('image/png'); document.head.appendChild(l); }; im.src = 'petmi-icon-512.png'; }, 1500); } catch(e){}
 /* Pide al navegador que no borre la partida para hacer sitio (Safari y Chrome lo respetan en las apps instaladas). */
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => { if (!p) return navigator.storage.persist(); }).catch(() => {}); } catch(e){}
 /* Amigos: mira el buzón al abrir y al volver a la app. Y, la primera vez en el navegador del móvil, cómo instalarla. */
